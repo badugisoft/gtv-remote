@@ -131,3 +131,17 @@ jobs:
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Homebrew Tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          SHA256=$(shasum -a 256 "dist/GTV-Remote-${TAG}.zip" | awk '{print $1}')
+          VERSION="${TAG#v}"
+          gh api repos/badugisoft/homebrew-tab/dispatches \
+            -f event_type=update-tap \
+            -f "client_payload[kind]=cask" \
+            -f "client_payload[name]=gtv-remote" \
+            -f "client_payload[version]=$VERSION" \
+            -f "client_payload[sha256]=$SHA256"
