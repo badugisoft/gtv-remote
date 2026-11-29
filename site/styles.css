@@ -518,6 +518,30 @@ a {
   align-items: flex-start;
 }
 
+.install-card-full {
+  grid-column: 1 / -1;
+}
+
+.install-cmd-group {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.install-cmd-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.install-cmd-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .install-card h3 {
   margin: 0;
   font-size: 1.12rem;
@@ -685,6 +709,10 @@ a {
   .features-grid,
   .steps-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .install-cmd-group {
+    grid-template-columns: 1fr;
   }
 
   .shortcuts-grid {

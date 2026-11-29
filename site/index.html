@@ -290,6 +290,37 @@
         </div>
 
         <div class="install-grid">
+          <div class="install-card install-card-full">
+            <h3 data-i18n="install_brew_title">Install via Homebrew (Apple Silicon, Recommended)</h3>
+            <p data-i18n="install_brew_desc">Install using Homebrew from the badugisoft/tap tap. Signed and notarized by Apple.</p>
+            <div class="install-cmd-group">
+              <div class="install-cmd-item">
+                <span class="install-cmd-label" data-i18n="install_brew_tap_label">Tap and install</span>
+                <div class="code-box">
+                  <code>brew tap badugisoft/tap &amp;&amp; brew install --cask gtv-remote</code>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="brew tap badugisoft/tap && brew install --cask gtv-remote"
+                    data-i18n="btn_copy"
+                  >Copy</button>
+                </div>
+              </div>
+              <div class="install-cmd-item">
+                <span class="install-cmd-label" data-i18n="install_brew_direct_label">Or install directly in one command</span>
+                <div class="code-box">
+                  <code>brew install --cask badugisoft/tap/gtv-remote</code>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="brew install --cask badugisoft/tap/gtv-remote"
+                    data-i18n="btn_copy"
+                  >Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="install-card">
             <h3 data-i18n="install_opt1_title">Download Prebuilt App</h3>
             <p data-i18n="install_opt1_desc">Grab the latest .dmg or .zip bundle directly from GitHub Releases and drag GTV Remote.app into /Applications.</p>
