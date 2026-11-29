@@ -128,17 +128,34 @@
 
 ## 설치 방법
 
-### 방법 1: 빌드된 릴리즈 다운로드 (Apple Silicon, 권장)
+### 방법 1: Homebrew로 설치 (Apple Silicon, 권장)
+
+[Homebrew](https://brew.sh/)를 사용하여 `badugisoft/tap` 탭에서 설치할 수 있습니다.
+
+**탭 등록 후 설치:**
+```bash
+brew tap badugisoft/tap
+brew install --cask gtv-remote
+```
+
+**경로를 지정하여 한 번에 설치:**
+```bash
+brew install --cask badugisoft/tap/gtv-remote
+```
+
+> **서명 및 공증 완료:** 공식 릴리즈(`v1.0.5+`)는 Apple Developer ID 인증서로 서명 및 Apple 공증(Notarization)을 거쳐 배포되므로 macOS Gatekeeper 경고 없이 바로 실행됩니다. 배포 릴리즈는 **Apple Silicon** Mac 전용이며, Intel Mac 사용자는 **방법 3(소스 코드에서 직접 빌드)**을 이용해 주세요.
+
+---
+
+### 방법 2: 빌드된 릴리즈 다운로드 (Apple Silicon)
 
 1. [GitHub Releases](https://github.com/badugisoft/gtv-remote/releases/latest)에서 최신 `GTV-Remote-v*.dmg` 또는 `GTV-Remote-v*.zip` 파일을 다운로드합니다.
 2. `.dmg` 파일을 열거나 `.zip` 압축을 푼 뒤 **GTV Remote.app**을 `/Applications`(응용 프로그램) 폴더로 드래그하여 복사합니다.
 3. `/Applications` 폴더에서 **GTV Remote**를 실행합니다.
 
-> **서명 및 공증 완료:** 공식 릴리즈(`v1.0.5+`)는 Apple Developer ID 인증서로 서명 및 Apple 공증(Notarization)을 거쳐 배포되므로 macOS Gatekeeper 경고 없이 바로 실행됩니다. 배포 릴리즈는 **Apple Silicon** Mac 전용이며, Intel Mac 사용자는 **방법 2(소스 코드에서 직접 빌드)**를 이용해 주세요.
-
 ---
 
-### 방법 2: 소스 코드에서 직접 빌드 (Makefile 사용)
+### 방법 3: 소스 코드에서 직접 빌드 (Makefile 사용)
 
 #### 사전 요구 사항
 - macOS 14.0 (Sonoma) 이상

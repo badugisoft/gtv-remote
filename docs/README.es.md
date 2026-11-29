@@ -128,17 +128,34 @@ Cuando la ventana del control remoto está activa, están disponibles los siguie
 
 ## Instalación
 
-### Opción 1: Descargar versión precompilada (Apple Silicon, Recomendado)
+### Opción 1: Instalar mediante Homebrew (Apple Silicon, Recomendado)
+
+Instala la aplicación con [Homebrew](https://brew.sh/) desde el tap `badugisoft/tap`.
+
+**Añadir el tap e instalar:**
+```bash
+brew tap badugisoft/tap
+brew install --cask gtv-remote
+```
+
+**O instalar directamente con un solo comando:**
+```bash
+brew install --cask badugisoft/tap/gtv-remote
+```
+
+> **Firmado y notarizado:** Las versiones oficiales (`v1.0.5+`) están firmadas con un certificado Apple Developer ID y notarizadas por Apple, por lo que se abren directamente sin advertencias de Gatekeeper. Las versiones precompiladas son para Mac con **Apple Silicon**; los usuarios de Mac Intel deben usar la **Opción 3 (Compilar desde el código fuente)**.
+
+---
+
+### Opción 2: Descargar versión precompilada (Apple Silicon)
 
 1. Descarga el archivo `GTV-Remote-v*.dmg` o `GTV-Remote-v*.zip` más reciente desde [GitHub Releases](https://github.com/badugisoft/gtv-remote/releases/latest).
 2. Abre el archivo `.dmg` (o descomprime el `.zip`) y arrastra **GTV Remote.app** a tu carpeta `/Applications` (**Aplicaciones**).
 3. Inicia **GTV Remote** desde `/Applications`.
 
-> **Firmado y notarizado:** Las versiones oficiales (`v1.0.5+`) están firmadas con un certificado Apple Developer ID y notarizadas por Apple, por lo que se abren directamente sin advertencias de Gatekeeper. Las versiones precompiladas son para Mac con **Apple Silicon**; los usuarios de Mac Intel deben usar la **Opción 2 (Compilar desde el código fuente)**.
-
 ---
 
-### Opción 2: Compilar desde el código fuente (con Makefile)
+### Opción 3: Compilar desde el código fuente (con Makefile)
 
 #### Requisitos previos
 - macOS 14.0 (Sonoma) o posterior

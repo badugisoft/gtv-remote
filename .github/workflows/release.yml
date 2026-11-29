@@ -139,7 +139,7 @@ jobs:
         run: |
           SHA256=$(shasum -a 256 "dist/GTV-Remote-${TAG}.zip" | awk '{print $1}')
           VERSION="${TAG#v}"
-          gh api repos/badugisoft/homebrew-tab/dispatches \
+          gh api repos/badugisoft/homebrew-tap/dispatches \
             -f event_type=update-tap \
             -f "client_payload[kind]=cask" \
             -f "client_payload[name]=gtv-remote" \

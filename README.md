@@ -128,17 +128,34 @@ When the remote window is active, the following physical hotkeys are available:
 
 ## Installation
 
-### Option 1: Download Pre-built Release (Apple Silicon, Recommended)
+### Option 1: Install via Homebrew (Apple Silicon, Recommended)
+
+Install using [Homebrew](https://brew.sh/) from the `badugisoft/tap` tap.
+
+**Tap and install:**
+```bash
+brew tap badugisoft/tap
+brew install --cask gtv-remote
+```
+
+**Or install directly in one command:**
+```bash
+brew install --cask badugisoft/tap/gtv-remote
+```
+
+> **Signed & Notarized:** Official releases (`v1.0.5+`) are signed with an Apple Developer ID certificate and notarized by Apple, so they open directly without macOS Gatekeeper warnings. Pre-built releases target **Apple Silicon** Macs; Intel Mac users should use **Option 3 (Build from Source)**.
+
+---
+
+### Option 2: Download Pre-built Release (Apple Silicon)
 
 1. Download the latest `GTV-Remote-v*.dmg` or `GTV-Remote-v*.zip` from [GitHub Releases](https://github.com/badugisoft/gtv-remote/releases/latest).
 2. Open the `.dmg` (or extract the `.zip`) and drag **GTV Remote.app** into your `/Applications` folder.
 3. Launch **GTV Remote** from `/Applications`.
 
-> **Signed & Notarized:** Official releases (`v1.0.5+`) are signed with an Apple Developer ID certificate and notarized by Apple, so they open directly without macOS Gatekeeper warnings. Pre-built releases target **Apple Silicon** Macs; Intel Mac users should use **Option 2 (Build from Source)**.
-
 ---
 
-### Option 2: Build from Source (via Makefile)
+### Option 3: Build from Source (via Makefile)
 
 #### Prerequisites
 - macOS 14.0 (Sonoma) or later

@@ -128,17 +128,34 @@
 
 ## 安装指南
 
-### 方式一：下载预编译发行版（Apple Silicon，推荐）
+### 方式一：通过 Homebrew 安装（Apple Silicon，推荐）
+
+可使用 [Homebrew](https://brew.sh/) 从 `badugisoft/tap` tap 安装。
+
+**先添加 tap 再安装：**
+```bash
+brew tap badugisoft/tap
+brew install --cask gtv-remote
+```
+
+**或指定路径一步安装：**
+```bash
+brew install --cask badugisoft/tap/gtv-remote
+```
+
+> **已签名并公证：** 官方发布版本（`v1.0.5+`）均使用 Apple Developer ID 证书签名并通过 Apple 公证（Notarization），可直接打开，不会触发 macOS Gatekeeper 安全警告。预编译发行版仅面向 **Apple Silicon** Mac，Intel Mac 用户请使用 **方式三（从源码构建）**。
+
+---
+
+### 方式二：下载预编译发行版（Apple Silicon）
 
 1. 前往 [GitHub Releases](https://github.com/badugisoft/gtv-remote/releases/latest) 下载最新的 `GTV-Remote-v*.dmg` 或 `GTV-Remote-v*.zip`。
 2. 打开 `.dmg` 文件（或解压 `.zip` 压缩包），将 **GTV Remote.app** 拖入 `/Applications`（应用程序）文件夹。
 3. 从 `/Applications` 中启动 **GTV Remote**。
 
-> **已签名并公证：** 官方发布版本（`v1.0.5+`）均使用 Apple Developer ID 证书签名并通过 Apple 公证（Notarization），可直接打开，不会触发 macOS Gatekeeper 安全警告。预编译发行版仅面向 **Apple Silicon** Mac，Intel Mac 用户请使用 **方式二（从源码构建）**。
-
 ---
 
-### 方式二：从源码构建（通过 Makefile）
+### 方式三：从源码构建（通过 Makefile）
 
 #### 环境要求
 - macOS 14.0 (Sonoma) 或更高版本

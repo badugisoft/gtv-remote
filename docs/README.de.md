@@ -128,17 +128,34 @@ Wenn das Fernbedienungsfenster aktiv ist, stehen folgende Kurzbefehle zur Verfü
 
 ## Installation
 
-### Option 1: Vorgefertigtes Release herunterladen (Apple Silicon, Empfohlen)
+### Option 1: Installation über Homebrew (Apple Silicon, Empfohlen)
+
+Installieren Sie die App mit [Homebrew](https://brew.sh/) aus dem Tap `badugisoft/tap`.
+
+**Tap hinzufügen und installieren:**
+```bash
+brew tap badugisoft/tap
+brew install --cask gtv-remote
+```
+
+**Oder direkt in einem Befehl installieren:**
+```bash
+brew install --cask badugisoft/tap/gtv-remote
+```
+
+> **Signiert & Notarisiert:** Offizielle Releases (`v1.0.5+`) sind mit einem Apple Developer ID-Zertifikat signiert und von Apple notarisiert, sodass sie ohne Gatekeeper-Warnung gestartet werden können. Vorgefertigte Releases richten sich an **Apple Silicon**-Macs; Intel-Mac-Nutzer sollten **Option 3 (Aus dem Quellcode erstellen)** verwenden.
+
+---
+
+### Option 2: Vorgefertigtes Release herunterladen (Apple Silicon)
 
 1. Laden Sie die neueste `GTV-Remote-v*.dmg` oder `GTV-Remote-v*.zip` unter [GitHub Releases](https://github.com/badugisoft/gtv-remote/releases/latest) herunter.
 2. Öffnen Sie die `.dmg`-Datei (oder entpacken Sie die `.zip`-Datei) und ziehen Sie **GTV Remote.app** in Ihren Ordner `/Applications` (**Programme**).
 3. Starten Sie **GTV Remote** aus `/Applications`.
 
-> **Signiert & Notarisiert:** Offizielle Releases (`v1.0.5+`) sind mit einem Apple Developer ID-Zertifikat signiert und von Apple notarisiert, sodass sie ohne Gatekeeper-Warnung gestartet werden können. Vorgefertigte Releases richten sich an **Apple Silicon**-Macs; Intel-Mac-Nutzer sollten **Option 2 (Aus dem Quellcode erstellen)** verwenden.
-
 ---
 
-### Option 2: Aus dem Quellcode erstellen (über Makefile)
+### Option 3: Aus dem Quellcode erstellen (über Makefile)
 
 #### Voraussetzungen
 - macOS 14.0 (Sonoma) oder neuer
