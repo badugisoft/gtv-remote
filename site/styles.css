@@ -507,6 +507,7 @@ a {
 }
 
 .install-card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -555,6 +556,8 @@ a {
 
 .code-box {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -566,6 +569,8 @@ a {
 }
 
 .code-box code {
+  min-width: 0;
+  flex: 1;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
   overflow-x: auto;
