@@ -14,6 +14,18 @@
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>ko</string>
+        <string>zh-Hans</string>
+        <string>ja</string>
+        <string>de</string>
+        <string>fr</string>
+        <string>es</string>
+    </array>
     <key>CFBundleShortVersionString</key>
     <string>1.1.0</string>
     <key>CFBundleVersion</key>
@@ -25,7 +37,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Google TV 검색 및 리모컨 제어를 위해 로컬 네트워크 접근 권한이 필요합니다.</string>
+    <string>Local network access is required to discover and control Google TV devices.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_androidtvremote2._tcp</string>

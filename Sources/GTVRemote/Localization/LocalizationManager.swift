@@ -36,6 +36,7 @@ public final class LocalizationManager: ObservableObject {
     @Published public var currentLanguage: AppLanguage {
         didSet {
             UserDefaults.standard.set(currentLanguage.rawValue, forKey: languageKey)
+            UserDefaults.standard.set([currentLanguage.rawValue], forKey: "AppleLanguages")
         }
     }
 
@@ -56,6 +57,7 @@ public final class LocalizationManager: ObservableObject {
         if let saved = UserDefaults.standard.string(forKey: languageKey),
            let lang = AppLanguage(rawValue: saved) {
             self.currentLanguage = lang
+            UserDefaults.standard.set([lang.rawValue], forKey: "AppleLanguages")
         } else {
             // Automatically detect system language preference
             let preferred = Locale.preferredLanguages.first ?? "en"

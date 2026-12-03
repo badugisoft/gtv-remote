@@ -2,6 +2,11 @@
 
 All notable changes to **GTV Remote** are documented in this file.
 
+## [Unreleased]
+
+### Bug Fixes
+- **Sparkle & System UI Localization**: Declared 7 supported languages via `CFBundleLocalizations` and `*.lproj/InfoPlist.strings` and synced selected language to `AppleLanguages` so Sparkle update dialogs and macOS prompts match the system or selected language.
+
 ## [1.1.0] - 2026-12-03
 
 ### What's New

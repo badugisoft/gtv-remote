@@ -86,6 +86,10 @@ install: build
 	@echo "🎨 아이콘 복사..."
 	@cp "$(RESOURCES)/AppIcon.icns" "$(APP_BUNDLE)/Contents/Resources/AppIcon.icns"
 
+	@echo "🌐 로컬라이제이션 리소스 복사..."
+	@rm -rf "$(APP_BUNDLE)/Contents/Resources/"*.lproj
+	@cp -R "$(RESOURCES)"/*.lproj "$(APP_BUNDLE)/Contents/Resources/"
+
 	@echo "📄 Info.plist 복사..."
 	@cp "$(RESOURCES)/Info.plist" "$(APP_BUNDLE)/Contents/Info.plist"
 
@@ -108,6 +112,7 @@ package: build
 	@cp "$(BIN_PATH)/$(BIN_NAME)" "$(DIST_BUNDLE)/Contents/MacOS/$(APP_NAME)"
 	@chmod +x "$(DIST_BUNDLE)/Contents/MacOS/$(APP_NAME)"
 	@cp "$(RESOURCES)/AppIcon.icns" "$(DIST_BUNDLE)/Contents/Resources/AppIcon.icns"
+	@cp -R "$(RESOURCES)"/*.lproj "$(DIST_BUNDLE)/Contents/Resources/"
 	@cp "$(RESOURCES)/Info.plist" "$(DIST_BUNDLE)/Contents/Info.plist"
 	$(call bundle_sparkle,$(DIST_BUNDLE))
 	$(call sign_bundle,$(DIST_BUNDLE))

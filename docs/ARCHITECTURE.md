@@ -19,7 +19,7 @@ Technical overview for **GTV Remote** (native macOS remote control for Google TV
 ```
 gtv-remote/
 ├── .github/                  # Issue/PR templates and CI/CD workflows (release, pages)
-├── Resources/                # AppIcon.icns, Info.plist
+├── Resources/                # AppIcon.icns, Info.plist, *.lproj/InfoPlist.strings (7 langs)
 ├── docs/                     # Localized READMEs & technical docs
 ├── protos/                   # Original Protobuf specifications
 ├── site/                     # GitHub Pages website
@@ -40,7 +40,8 @@ gtv-remote/
 ## Localization & App Shortcuts
 
 - **7-Language Localization**: Enforced at compile time via `LocalizableStrings` in `Sources/GTVRemote/Localization/LocalizableStrings.swift`. See [CONTRIBUTING.md](../CONTRIBUTING.md) for steps to add or update strings.
-  - To add a new language: add a case to `AppLanguage` in `LocalizationManager.swift`, implement `LocalizableStrings` in `Languages/<Language>.swift`, and register it in `LocalizationManager.strings`.
+  - To add a new language: add a case to `AppLanguage` in `LocalizationManager.swift`, implement `LocalizableStrings` in `Languages/<Language>.swift`, register it in `LocalizationManager.strings`, and add its code to `CFBundleLocalizations` in `Resources/Info.plist` with a matching `Resources/<lang>.lproj/InfoPlist.strings`.
+  - macOS bundle localization (`CFBundleLocalizations`, `*.lproj/InfoPlist.strings`) and `AppleLanguages` synchronization in `LocalizationManager` ensure Sparkle update dialogs and macOS permission prompts follow the system/selected language.
 - **App Shortcuts & Deep Linking**: Quick launch sends deep link URLs (`https://` or `app://`) to the Google TV Remote v2 endpoint.
   - Default presets live in `defaultCatalog` inside `Sources/GTVRemote/Models/AppShortcut.swift`.
   - User-customized apps and ordering are persisted in `UserDefaults`.
