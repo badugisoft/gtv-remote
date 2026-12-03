@@ -102,4 +102,14 @@ public struct KoreanStrings: LocalizableStrings {
     public let descI = "외부입력 선택"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "빠른 앱 1~9번 바로 실행"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "설정"
+    public let generalSettingsTitle = "설정"
+    public let displayModeLabel = "앱 표시 방식"
+    public let displayModeBoth = "메뉴바 및 Dock"
+    public let displayModeMenuBarOnly = "메뉴바만"
+    public let displayModeDockOnly = "Dock만"
+    public let launchAtLoginLabel = "로그인 시 자동 실행"
+    public let launchAtLoginDesc = "macOS 로그인 시 GTV Remote를 자동으로 실행합니다."
 }

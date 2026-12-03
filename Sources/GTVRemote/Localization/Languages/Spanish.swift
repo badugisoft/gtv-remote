@@ -102,4 +102,14 @@ public struct SpanishStrings: LocalizableStrings {
     public let descI = "Seleccionar entrada"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "Iniciar app rápida 1 a 9"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "Ajustes"
+    public let generalSettingsTitle = "Ajustes"
+    public let displayModeLabel = "Visibilidad de la app"
+    public let displayModeBoth = "Barra de menús y Dock"
+    public let displayModeMenuBarOnly = "Solo barra de menús"
+    public let displayModeDockOnly = "Solo Dock"
+    public let launchAtLoginLabel = "Abrir al iniciar sesión"
+    public let launchAtLoginDesc = "Abrir GTV Remote automáticamente al iniciar sesión en macOS."
 }

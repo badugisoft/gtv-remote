@@ -107,4 +107,14 @@ public enum L10n {
     public static var descI: String { current.descI }
     public static var keyNumbers: String { current.keyNumbers }
     public static var descNumbers: String { current.descNumbers }
+
+    // General Settings Sheet
+    public static var generalSettingsTooltip: String { current.generalSettingsTooltip }
+    public static var generalSettingsTitle: String { current.generalSettingsTitle }
+    public static var displayModeLabel: String { current.displayModeLabel }
+    public static var displayModeBoth: String { current.displayModeBoth }
+    public static var displayModeMenuBarOnly: String { current.displayModeMenuBarOnly }
+    public static var displayModeDockOnly: String { current.displayModeDockOnly }
+    public static var launchAtLoginLabel: String { current.launchAtLoginLabel }
+    public static var launchAtLoginDesc: String { current.launchAtLoginDesc }
 }

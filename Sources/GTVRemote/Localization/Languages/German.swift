@@ -102,4 +102,14 @@ public struct GermanStrings: LocalizableStrings {
     public let descI = "Eingangsquelle wechseln"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "Schnell-App 1 bis 9 direkt starten"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "Einstellungen"
+    public let generalSettingsTitle = "Einstellungen"
+    public let displayModeLabel = "App-Sichtbarkeit"
+    public let displayModeBoth = "Menüleiste & Dock"
+    public let displayModeMenuBarOnly = "Nur Menüleiste"
+    public let displayModeDockOnly = "Nur Dock"
+    public let launchAtLoginLabel = "Bei Anmeldung starten"
+    public let launchAtLoginDesc = "GTV Remote beim Anmelden automatisch öffnen."
 }

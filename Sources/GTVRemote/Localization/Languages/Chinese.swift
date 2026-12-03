@@ -102,4 +102,14 @@ public struct ChineseStrings: LocalizableStrings {
     public let descI = "切换输入源"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "直接启动快捷应用 1-9"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "设置"
+    public let generalSettingsTitle = "设置"
+    public let displayModeLabel = "应用显示方式"
+    public let displayModeBoth = "菜单栏和程序坞"
+    public let displayModeMenuBarOnly = "仅菜单栏"
+    public let displayModeDockOnly = "仅程序坞"
+    public let launchAtLoginLabel = "登录时启动"
+    public let launchAtLoginDesc = "登录 macOS 时自动打开 GTV Remote。"
 }

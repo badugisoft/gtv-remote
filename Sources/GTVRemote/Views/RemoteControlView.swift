@@ -7,6 +7,7 @@ public struct RemoteControlView: View {
     @ObservedObject private var loc = LocalizationManager.shared
     @State private var showShortcuts: Bool = false
     @State private var showAppSettings: Bool = false
+    @State private var showGeneralSettings: Bool = false
     @FocusState private var isFocused: Bool
 
     public init(viewModel: RemoteViewModel) {
@@ -59,8 +60,14 @@ public struct RemoteControlView: View {
         .sheet(isPresented: $showAppSettings) {
             AppShortcutsSettingsView()
         }
+        .sheet(isPresented: $showGeneralSettings) {
+            GeneralSettingsView()
+        }
         .sheet(isPresented: $viewModel.showDeviceList) {
             DeviceListSheet(viewModel: viewModel)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openGeneralSettings)) { _ in
+            showGeneralSettings = true
         }
     }
 
@@ -134,12 +141,22 @@ public struct RemoteControlView: View {
             // Keyboard shortcuts reference button
             Button(action: { showShortcuts.toggle() }) {
                 Image(systemName: "keyboard")
-                    .font(.system(size: 13))
-                    .frame(width: 30, height: 30)
+                    .font(.system(size: 12))
+                    .frame(width: 26, height: 26)
             }
             .buttonStyle(HeaderIconButtonStyle())
             .focusable(false)
             .help(L10n.shortcutsTooltip)
+
+            // General settings button
+            Button(action: { showGeneralSettings.toggle() }) {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 12))
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HeaderIconButtonStyle())
+            .focusable(false)
+            .help(L10n.generalSettingsTooltip)
         }
     }
 

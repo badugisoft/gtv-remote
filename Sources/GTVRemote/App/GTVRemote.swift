@@ -1,5 +1,10 @@
 import SwiftUI
 import AppKit
+import Combine
+
+extension Notification.Name {
+    static let openGeneralSettings = Notification.Name("GTVRemoteOpenGeneralSettings")
+}
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
@@ -7,12 +12,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var window: NSWindow?
     let viewModel = RemoteViewModel()
     private var keyboardMonitor: KeyboardMonitor?
+    private var displayModeCancellable: AnyCancellable?
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        applyDisplayMode(AppSettingsManager.shared.displayMode)
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setbuf(stdout, nil)
         setbuf(stderr, nil)
         print("[GTVRemoteApp] Application launched.")
-        NSApp.setActivationPolicy(.regular)
 
         // Ensure dock icon is always explicitly set to our AppIcon
         if let iconImage = NSImage(named: "AppIcon") ?? (Bundle.main.path(forResource: "AppIcon", ofType: "icns").flatMap { NSImage(contentsOfFile: $0) }) {
@@ -20,9 +29,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         setupMainMenu()
-        setupStatusItem()
+        applyDisplayMode(AppSettingsManager.shared.displayMode)
+        displayModeCancellable = AppSettingsManager.shared.$displayMode
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] mode in
+                self?.applyDisplayMode(mode)
+            }
         setupMainWindow()
         self.keyboardMonitor = KeyboardMonitor(viewModel: viewModel)
+
+        if !AppSettingsManager.shared.displayMode.showsInDock {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                self?.showMainWindow()
+            }
+        }
     }
 
     private func setupMainMenu() {
@@ -32,6 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About GTV Remote", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(NSMenuItem.separator())
+        appMenu.addItem(withTitle: "Settings...", action: #selector(openSettingsMenuItem), keyEquivalent: ",")
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: "Hide GTV Remote", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(title: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -92,7 +115,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false // Keep background app running even when window is closed
     }
 
+    private func applyDisplayMode(_ mode: AppDisplayMode) {
+        let policy: NSApplication.ActivationPolicy = mode.showsInDock ? .regular : .accessory
+        let changed = NSApp.activationPolicy() != policy
+        NSApp.setActivationPolicy(policy)
+        if changed && policy == .regular {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
+        if mode.showsInMenuBar {
+            setupStatusItem()
+        } else if let item = self.statusItem {
+            NSStatusBar.system.removeStatusItem(item)
+            self.statusItem = nil
+        }
+    }
+
     private func setupStatusItem() {
+        guard self.statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
             button.image = makeMenuBarRemoteIcon()
@@ -105,18 +145,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         self.statusItem = item
     }
 
+    @objc func openSettingsMenuItem() {
+        showMainWindow()
+        NotificationCenter.default.post(name: .openGeneralSettings, object: nil)
+    }
+
     @objc func statusItemClicked() {
         showMainWindow()
     }
 
     func showMainWindow() {
-        NSApp.activate(ignoringOtherApps: true)
         guard let win = self.window else { return }
         if win.isMiniaturized {
             win.deminiaturize(nil)
         }
-        win.makeKeyAndOrderFront(nil)
         win.orderFrontRegardless()
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -126,7 +171,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showMainWindow()
+        if AppSettingsManager.shared.displayMode.showsInDock {
+            showMainWindow()
+        } else {
+            if NSApp.activationPolicy() != .accessory {
+                NSApp.setActivationPolicy(.accessory)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+                guard let self else { return }
+                if NSApp.activationPolicy() != .accessory {
+                    NSApp.setActivationPolicy(.accessory)
+                }
+                self.showMainWindow()
+            }
+        }
         return false // Prevent default macOS new window creation
     }
 }
@@ -137,6 +195,14 @@ enum Main {
     private static var appDelegate: AppDelegate?
 
     static func main() {
+        if let bundleID = Bundle.main.bundleIdentifier {
+            let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+                .filter { $0 != NSRunningApplication.current }
+            if let existing = others.first {
+                existing.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
+                return
+            }
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         self.appDelegate = delegate

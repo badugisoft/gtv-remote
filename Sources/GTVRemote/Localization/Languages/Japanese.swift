@@ -102,4 +102,14 @@ public struct JapaneseStrings: LocalizableStrings {
     public let descI = "入力切替"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "クイックアプリ 1〜9を即時起動"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "設定"
+    public let generalSettingsTitle = "設定"
+    public let displayModeLabel = "アプリの表示方法"
+    public let displayModeBoth = "メニューバーと Dock"
+    public let displayModeMenuBarOnly = "メニューバーのみ"
+    public let displayModeDockOnly = "Dock のみ"
+    public let launchAtLoginLabel = "ログイン時に起動"
+    public let launchAtLoginDesc = "macOS へのログイン時に GTV Remote を自動的に開きます。"
 }

@@ -102,4 +102,14 @@ public struct FrenchStrings: LocalizableStrings {
     public let descI = "Source d'entrée"
     public let keyNumbers = "1 ~ 9"
     public let descNumbers = "Lancer l'application rapide 1 à 9"
+
+    // General Settings Sheet
+    public let generalSettingsTooltip = "Réglages"
+    public let generalSettingsTitle = "Réglages"
+    public let displayModeLabel = "Affichage de l'app"
+    public let displayModeBoth = "Barre des menus et Dock"
+    public let displayModeMenuBarOnly = "Barre des menus uniquement"
+    public let displayModeDockOnly = "Dock uniquement"
+    public let launchAtLoginLabel = "Ouvrir à la connexion"
+    public let launchAtLoginDesc = "Ouvrir automatiquement GTV Remote à la connexion macOS."
 }

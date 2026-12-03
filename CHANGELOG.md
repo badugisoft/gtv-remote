@@ -2,6 +2,12 @@
 
 All notable changes to **GTV Remote** are documented in this file.
 
+## [Unreleased]
+
+### What's New
+- **App Visibility Options**: Added a Settings sheet to choose between **Menu Bar & Dock**, **Menu Bar Only**, or **Dock Only** display modes.
+- **Launch at Login**: Added a toggle to automatically launch GTV Remote at macOS login using `SMAppService`.
+
 ## [1.0.6] - 2026-11-23
 
 ### What's New

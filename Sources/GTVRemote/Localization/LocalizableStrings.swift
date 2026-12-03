@@ -100,4 +100,14 @@ public protocol LocalizableStrings: Sendable {
     var descI: String { get }
     var keyNumbers: String { get }
     var descNumbers: String { get }
+
+    // General Settings Sheet
+    var generalSettingsTooltip: String { get }
+    var generalSettingsTitle: String { get }
+    var displayModeLabel: String { get }
+    var displayModeBoth: String { get }
+    var displayModeMenuBarOnly: String { get }
+    var displayModeDockOnly: String { get }
+    var launchAtLoginLabel: String { get }
+    var launchAtLoginDesc: String { get }
 }
