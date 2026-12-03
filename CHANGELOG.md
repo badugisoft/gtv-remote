@@ -5,6 +5,7 @@ All notable changes to **GTV Remote** are documented in this file.
 ## [Unreleased]
 
 ### What's New
+- **Debug Logging (Opt-in)**: Added a Diagnostics toggle in Settings that saves connection/pairing events (TV Remote Service version, TV certificate fingerprint, certificate rejections) to `~/Library/Logs/GTVRemote/connection.log` for troubleshooting re-pairing issues. Off by default.
 - **Automatic Updates (Sparkle)**: Integrated Sparkle 2 for automatic update checks, downloads, and `appcast.xml` generation in release workflows, with update controls in Settings and the app menu.
 - **Language Selector in Settings**: Moved the interface language picker from the top header into the Settings sheet for a cleaner remote layout.
 - **App Visibility Options**: Added a Settings sheet to choose between **Menu Bar & Dock**, **Menu Bar Only**, or **Dock Only** display modes.

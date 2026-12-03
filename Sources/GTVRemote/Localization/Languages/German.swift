@@ -120,4 +120,10 @@ public struct GermanStrings: LocalizableStrings {
     public let checkForUpdates = "Nach Updates suchen…"
     public let automaticallyChecksForUpdates = "Automatisch nach Updates suchen"
     public let automaticallyDownloadsUpdates = "Updates automatisch laden"
+
+    // Diagnostics
+    public let diagnosticsLabel = "Diagnose"
+    public let debugLoggingLabel = "Debug-Protokolle speichern"
+    public let debugLoggingDesc = "Nur zur Fehlerbehebung. Speichert Verbindungs- und Kopplungsereignisse in ~/Library/Logs/GTVRemote. Im Normalbetrieb deaktiviert lassen."
+    public let showLogFile = "Protokolldatei anzeigen"
 }

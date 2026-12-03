@@ -118,4 +118,10 @@ public protocol LocalizableStrings: Sendable {
     var checkForUpdates: String { get }
     var automaticallyChecksForUpdates: String { get }
     var automaticallyDownloadsUpdates: String { get }
+
+    // Diagnostics
+    var diagnosticsLabel: String { get }
+    var debugLoggingLabel: String { get }
+    var debugLoggingDesc: String { get }
+    var showLogFile: String { get }
 }

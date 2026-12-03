@@ -120,4 +120,10 @@ public struct JapaneseStrings: LocalizableStrings {
     public let checkForUpdates = "アップデートを確認…"
     public let automaticallyChecksForUpdates = "自動的にアップデートを確認"
     public let automaticallyDownloadsUpdates = "自動的にアップデートをダウンロード"
+
+    // Diagnostics
+    public let diagnosticsLabel = "診断"
+    public let debugLoggingLabel = "デバッグログを保存"
+    public let debugLoggingDesc = "トラブルシューティング専用です。接続とペアリングのイベントを ~/Library/Logs/GTVRemote に保存します。通常はオフにしてください。"
+    public let showLogFile = "ログファイルを表示"
 }

@@ -120,4 +120,10 @@ public struct KoreanStrings: LocalizableStrings {
     public let checkForUpdates = "업데이트 확인…"
     public let automaticallyChecksForUpdates = "자동으로 업데이트 확인"
     public let automaticallyDownloadsUpdates = "자동으로 업데이트 다운로드"
+
+    // Diagnostics
+    public let diagnosticsLabel = "진단"
+    public let debugLoggingLabel = "디버그 로그 저장"
+    public let debugLoggingDesc = "문제 해결용입니다. 연결·페어링 이벤트를 ~/Library/Logs/GTVRemote에 저장합니다. 일반 사용 시에는 끄세요."
+    public let showLogFile = "로그 파일 보기"
 }

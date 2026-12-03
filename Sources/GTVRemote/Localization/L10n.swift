@@ -125,4 +125,10 @@ public enum L10n {
     public static var checkForUpdates: String { current.checkForUpdates }
     public static var automaticallyChecksForUpdates: String { current.automaticallyChecksForUpdates }
     public static var automaticallyDownloadsUpdates: String { current.automaticallyDownloadsUpdates }
+
+    // Diagnostics
+    public static var diagnosticsLabel: String { current.diagnosticsLabel }
+    public static var debugLoggingLabel: String { current.debugLoggingLabel }
+    public static var debugLoggingDesc: String { current.debugLoggingDesc }
+    public static var showLogFile: String { current.showLogFile }
 }

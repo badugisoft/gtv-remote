@@ -120,4 +120,10 @@ public struct ChineseStrings: LocalizableStrings {
     public let checkForUpdates = "检查更新…"
     public let automaticallyChecksForUpdates = "自动检查更新"
     public let automaticallyDownloadsUpdates = "自动下载更新"
+
+    // Diagnostics
+    public let diagnosticsLabel = "诊断"
+    public let debugLoggingLabel = "保存调试日志"
+    public let debugLoggingDesc = "仅用于故障排查。将连接和配对事件保存到 ~/Library/Logs/GTVRemote。正常使用时请关闭。"
+    public let showLogFile = "显示日志文件"
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 /// Sheet for general app settings: Dock/Menu Bar visibility, Launch at Login, and Updates.
 struct GeneralSettingsView: View {
@@ -132,6 +133,39 @@ struct GeneralSettingsView: View {
                     .toggleStyle(.switch)
                     .font(.system(size: 13, weight: .medium))
                     .disabled(!updateManager.automaticallyChecksForUpdates)
+                }
+
+                Divider()
+
+                // Diagnostics
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L10n.diagnosticsLabel)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.secondary)
+
+                    Toggle(L10n.debugLoggingLabel, isOn: $settings.debugLoggingEnabled)
+                        .toggleStyle(.switch)
+                        .font(.system(size: 13, weight: .medium))
+
+                    Text(L10n.debugLoggingDesc)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    let logURL = DebugLogger.shared.logURL
+                    let logDirURL = logURL.deletingLastPathComponent()
+                    let logExists = FileManager.default.fileExists(atPath: logURL.path)
+                    let dirExists = FileManager.default.fileExists(atPath: logDirURL.path)
+
+                    Button(L10n.showLogFile) {
+                        if FileManager.default.fileExists(atPath: logURL.path) {
+                            NSWorkspace.shared.activateFileViewerSelecting([logURL])
+                        } else if FileManager.default.fileExists(atPath: logDirURL.path) {
+                            NSWorkspace.shared.open(logDirURL)
+                        }
+                    }
+                    .controlSize(.small)
+                    .disabled(!logExists && !dirExists)
                 }
             }
             .padding(16)

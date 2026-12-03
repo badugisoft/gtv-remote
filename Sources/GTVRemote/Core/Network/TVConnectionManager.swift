@@ -45,6 +45,9 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
     public func connect(to device: DiscoveredDevice) {
         self.currentDevice = device
         self.remoteReconnectAttempts = 0
+
+        let clientFP = CertificateManager.shared.clientCertificateDER().map { DebugLogger.sha256Hex($0) } ?? "unavailable"
+        DebugLogger.shared.log("Connection", "connect(to:) name=\(device.name), id=\(device.id), host=\(device.host), hasEndpoint=\(device.endpoint != nil), clientCertFP=\(clientFP)")
         
         DispatchQueue.main.async {
             self.state = .connecting
@@ -57,6 +60,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                 guard let self = self else { return }
                 guard let targetHost = resolvedHost, !targetHost.isEmpty else {
                     print("[Connection] Failed to resolve host for \(device.name). Please verify device is reachable.")
+                    DebugLogger.shared.log("Connection", "Bonjour resolve failed for \(device.name)")
                     DispatchQueue.main.async {
                         self.state = .failed("Could not resolve address for \(device.name)")
                     }
@@ -66,6 +70,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                 let previousHost = UserDefaults.standard.string(forKey: "gtv_last_host")
                 if let prev = previousHost, !prev.isEmpty, prev != targetHost {
                     print("[Connection] Detected IP change: \(prev) -> \(targetHost). Updating cached host.")
+                    DebugLogger.shared.log("Connection", "Detected IP change: \(prev) -> \(targetHost)")
                     UserDefaults.standard.set(targetHost, forKey: "gtv_last_host")
                     if UserDefaults.standard.bool(forKey: "gtv_paired_\(device.name)") {
                         UserDefaults.standard.set(true, forKey: "gtv_paired_\(targetHost)")
@@ -73,6 +78,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                 }
                 
                 print("[Connection] Resolved host: \(targetHost)")
+                DebugLogger.shared.log("Connection", "Bonjour resolved host: \(targetHost) for \(device.name)")
                 var updatedDevice = device
                 updatedDevice.host = targetHost
                 self.currentDevice = updatedDevice
@@ -84,7 +90,17 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
     }
 
     private func routeConnection(for device: DiscoveredDevice) {
-        if isPaired(device: device) {
+        let hostMatch = UserDefaults.standard.bool(forKey: "gtv_paired_\(device.host)")
+        let idMatch = UserDefaults.standard.bool(forKey: "gtv_paired_\(device.id)")
+        let nameMatch = UserDefaults.standard.bool(forKey: "gtv_paired_\(device.name)")
+        let lastHost = UserDefaults.standard.string(forKey: "gtv_last_host") ?? ""
+        let isLastConnected = (!lastHost.isEmpty && (device.host == lastHost || device.id == lastHost || device.name == lastHost))
+        let paired = isPaired(device: device)
+        let port = paired ? 6466 : 6467
+
+        DebugLogger.shared.log("Connection", "routeConnection isPaired=\(paired) (host=\(hostMatch), id=\(idMatch), name=\(nameMatch), lastHost=\(isLastConnected)) -> port=\(port)")
+
+        if paired {
             print("[Connection] Device \(device.name) (\(device.host)) is paired. Connecting to remote control (6466)...")
             startRemoteConnection(device: device)
         } else {
@@ -168,15 +184,28 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
     public func tlsSocketDidDisconnect(error: Error?) {
         print("[TLS] Socket disconnected: \(String(describing: error))")
 
+        let errString = String(describing: error)
+        let isCertUnknown = errString.contains("CERTIFICATE_UNKNOWN") || errString.contains("certificate unknown")
+        let bridgeKind = remoteBridge != nil ? "remote" : (pairingBridge != nil ? "pairing" : "none")
+        DebugLogger.shared.log("TLS", "tlsSocketDidDisconnect bridge=\(bridgeKind), error=\(errString), isCertUnknown=\(isCertUnknown), reconnectAttempt=\(remoteReconnectAttempts)")
+
         // If remote control port (6466) disconnected
         if remoteBridge != nil, let dev = currentDevice {
             remoteBridge = nil
             
-            let errString = String(describing: error)
-            let isCertUnknown = errString.contains("CERTIFICATE_UNKNOWN") || errString.contains("certificate unknown")
-            
             if isCertUnknown {
                 print("[TLS] TV rejected client certificate (CERTIFICATE_UNKNOWN). Invalidating pairing and falling back to pairing flow on 6467...")
+                let lastTs = UserDefaults.standard.double(forKey: "gtv_debug_last_connected_at")
+                if lastTs > 0 {
+                    let lastDate = Date(timeIntervalSince1970: lastTs)
+                    let formatter = ISO8601DateFormatter()
+                    formatter.timeZone = .current
+                    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                    let hoursAgo = String(format: "%.1f", Date().timeIntervalSince(lastDate) / 3600.0)
+                    DebugLogger.shared.log("TLS", "TV rejected client cert (CERTIFICATE_UNKNOWN); last successful connect: \(formatter.string(from: lastDate)) (\(hoursAgo)h ago)")
+                } else {
+                    DebugLogger.shared.log("TLS", "TV rejected client cert (CERTIFICATE_UNKNOWN); last successful connect: unknown (unknownh ago)")
+                }
                 UserDefaults.standard.removeObject(forKey: "gtv_paired_\(dev.host)")
                 UserDefaults.standard.removeObject(forKey: "gtv_paired_\(dev.id)")
                 UserDefaults.standard.removeObject(forKey: "gtv_paired_\(dev.name)")
@@ -197,6 +226,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                     }
                 } else {
                     print("[TLS] Max reconnect attempts (\(maxReconnectAttempts)) reached for \(dev.name) (\(dev.host)).")
+                    DebugLogger.shared.log("TLS", "Max reconnect attempts (\(maxReconnectAttempts)) reached for \(dev.name) (\(dev.host))")
                     remoteReconnectAttempts = 0
                     DispatchQueue.main.async {
                         self.state = .failed("Connection lost. Please tap to reconnect or re-pair.")
@@ -205,6 +235,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
             } else {
                 // Unpaired device: fall back to pairing flow on port 6467
                 print("[TLS] Unpaired device connection rejected. Starting pairing on 6467...")
+                DebugLogger.shared.log("TLS", "Unpaired device remote connection rejected. Falling back to pairing on 6467")
                 DispatchQueue.main.async {
                     self.startPairing(device: dev)
                 }
@@ -236,6 +267,16 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
     public func tlsSocketDidReceiveServerCert(derData: Data) {
         print("[TLS] Captured TV Server Certificate (\(derData.count) bytes)")
         self.serverCertData = derData
+        let fp = DebugLogger.sha256Hex(derData)
+        DebugLogger.shared.log("TLS", "TV server cert SHA256=\(fp) (\(derData.count) bytes)")
+        if DebugLogger.shared.isEnabled {
+            let key = "gtv_debug_server_cert_fp"
+            let prev = UserDefaults.standard.string(forKey: key)
+            if let prev = prev, prev != fp {
+                DebugLogger.shared.log("TLS", "TV server cert CHANGED: \(prev) -> \(fp)")
+            }
+            UserDefaults.standard.set(fp, forKey: key)
+        }
     }
     
     public func tlsSocketDidReceive(data: Data) {
@@ -305,6 +346,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
             
             if msg.status != .ok {
                 print("[Pairing] Received non-ok status: \(msg.status)")
+                DebugLogger.shared.log("Pairing", "Received non-ok status: \(msg.status)")
                 DispatchQueue.main.async {
                     self.state = .failed("Pairing error status: \(msg.status)")
                 }
@@ -319,11 +361,13 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                 sendPairingConfiguration()
             } else if msg.hasConfigurationAck {
                 print("[Pairing] Received ConfigurationAck! TV is now displaying 6-digit PIN code.")
+                DebugLogger.shared.log("Pairing", "TV displaying PIN")
                 DispatchQueue.main.async {
                     self.state = .pairing(prompt: "Enter the 6-character PIN code displayed on your TV screen.")
                 }
             } else if msg.hasSecretAck {
                 print("[Pairing] SecretAck received! Pairing Successful!")
+                DebugLogger.shared.log("Pairing", "pairing success")
                 if let dev = currentDevice {
                     UserDefaults.standard.set(true, forKey: "gtv_paired_\(dev.host)")
                     UserDefaults.standard.set(true, forKey: "gtv_paired_\(dev.id)")
@@ -342,6 +386,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
             }
         } catch {
             print("[Pairing] Parse error: \(error)")
+            DebugLogger.shared.log("Pairing", "Parse error: \(error)")
         }
     }
     
@@ -449,6 +494,19 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
             print("[Remote Protocol] Received packet: hasConfigure=\(msg.hasRemoteConfigure), hasSetActive=\(msg.hasRemoteSetActive), hasPing=\(msg.hasRemotePingRequest), hasStart=\(msg.hasRemoteStart)")
             
             if msg.hasRemoteConfigure {
+                let tvCfg = msg.remoteConfigure
+                let info = tvCfg.deviceInfo
+                DebugLogger.shared.log("Remote", "TV RemoteConfigure code1=\(tvCfg.code1), vendor=\(info.vendor), model=\(info.model), packageName=\(info.packageName), appVersion=\(info.appVersion), unknown1=\(info.unknown1), unknown2=\(info.unknown2)")
+                if DebugLogger.shared.isEnabled {
+                    let currentInfo = "\(info.vendor)|\(info.model)|\(info.packageName)|\(info.appVersion)"
+                    let key = "gtv_debug_tv_device_info"
+                    let prev = UserDefaults.standard.string(forKey: key)
+                    if let prev = prev, prev != currentInfo {
+                        DebugLogger.shared.log("Remote", "TV Remote Service info CHANGED: \(prev) -> \(currentInfo)")
+                    }
+                    UserDefaults.standard.set(currentInfo, forKey: key)
+                }
+
                 print("[Remote Protocol] TV sent RemoteConfigure -> Replying with client RemoteConfigure (code1: 615)...")
                 var devInfo = Remote_RemoteDeviceInfo()
                 devInfo.unknown1 = 1
@@ -481,6 +539,10 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
                 sendPacket(reply, via: remoteBridge)
             } else if msg.hasRemoteStart {
                 print("[Remote Protocol] TV Remote Session Started: started=\(msg.remoteStart.started)")
+                DebugLogger.shared.log("Remote", "remote session started (started=\(msg.remoteStart.started))")
+                if DebugLogger.shared.isEnabled {
+                    UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "gtv_debug_last_connected_at")
+                }
                 self.remoteReconnectAttempts = 0
                 if let dev = self.currentDevice {
                     UserDefaults.standard.set(dev.host, forKey: "gtv_last_host")

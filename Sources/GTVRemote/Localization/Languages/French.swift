@@ -120,4 +120,10 @@ public struct FrenchStrings: LocalizableStrings {
     public let checkForUpdates = "Rechercher des mises à jour…"
     public let automaticallyChecksForUpdates = "Rechercher les mises à jour automatiquement"
     public let automaticallyDownloadsUpdates = "Télécharger les mises à jour automatiquement"
+
+    // Diagnostics
+    public let diagnosticsLabel = "Diagnostic"
+    public let debugLoggingLabel = "Enregistrer les journaux de débogage"
+    public let debugLoggingDesc = "Pour le dépannage uniquement. Enregistre les événements de connexion et d'appairage dans ~/Library/Logs/GTVRemote. Laissez désactivé en usage normal."
+    public let showLogFile = "Afficher le fichier journal"
 }

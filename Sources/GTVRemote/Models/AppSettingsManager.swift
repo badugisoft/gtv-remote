@@ -36,6 +36,18 @@ public final class AppSettingsManager: ObservableObject {
     @Published public var launchAtLogin: Bool
     @Published public var launchAtLoginError: String?
 
+    @Published public var debugLoggingEnabled: Bool {
+        didSet {
+            userDefaults.set(debugLoggingEnabled, forKey: DebugLogger.enabledKey)
+            if debugLoggingEnabled {
+                let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+                let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+                let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
+                DebugLogger.shared.log("App", "Debug logging enabled. app=\(short) (\(build)), macOS=\(osVersion)")
+            }
+        }
+    }
+
     public init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
         if let raw = userDefaults.string(forKey: Self.displayModeKey),
@@ -46,6 +58,7 @@ public final class AppSettingsManager: ObservableObject {
         }
         let status = SMAppService.mainApp.status
         self.launchAtLogin = (status == .enabled || status == .requiresApproval)
+        self.debugLoggingEnabled = userDefaults.bool(forKey: DebugLogger.enabledKey)
     }
 
     /// Updates the login item registration via `SMAppService.mainApp`.

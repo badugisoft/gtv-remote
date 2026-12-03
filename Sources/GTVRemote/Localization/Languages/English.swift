@@ -120,4 +120,10 @@ public struct EnglishStrings: LocalizableStrings {
     public let checkForUpdates = "Check for Updates…"
     public let automaticallyChecksForUpdates = "Automatically Check for Updates"
     public let automaticallyDownloadsUpdates = "Automatically Download Updates"
+
+    // Diagnostics
+    public let diagnosticsLabel = "Diagnostics"
+    public let debugLoggingLabel = "Save Debug Logs"
+    public let debugLoggingDesc = "For troubleshooting only. Saves connection and pairing events to ~/Library/Logs/GTVRemote. Leave off for normal use."
+    public let showLogFile = "Show Log File"
 }

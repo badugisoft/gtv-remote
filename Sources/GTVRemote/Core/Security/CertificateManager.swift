@@ -79,6 +79,11 @@ public final class CertificateManager: @unchecked Sendable {
         extractModExp(fromCertDER: derData)
     }
 
+    public func clientCertificateDER() -> Data? {
+        guard let pem = try? String(contentsOf: certURL) else { return nil }
+        return pemDecode(pem)
+    }
+
     // MARK: - Certificate Generation
 
     private func generateCertificate() {
