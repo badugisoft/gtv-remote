@@ -2,7 +2,7 @@
 
 All notable changes to **GTV Remote** are documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
 
 ### What's New
 - **Debug Logging (Opt-in)**: Added a Diagnostics toggle in Settings that saves connection/pairing events (TV Remote Service version, TV certificate fingerprint, certificate rejections) to `~/Library/Logs/GTVRemote/connection.log` for troubleshooting re-pairing issues. Off by default.
