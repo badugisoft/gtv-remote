@@ -48,6 +48,14 @@ public struct RemoteControlView: View {
             .focusEffectDisabled()
             .onAppear {
                 isFocused = false
+                let args = ProcessInfo.processInfo.arguments
+                if args.contains("--screenshot-quick-apps") {
+                    showAppSettings = true
+                } else if args.contains("--screenshot-shortcuts") {
+                    showShortcuts = true
+                } else if args.contains("--screenshot-settings") {
+                    showGeneralSettings = true
+                }
             }
         }
         .frame(width: 280, height: windowHeight)
@@ -117,26 +125,6 @@ public struct RemoteControlView: View {
             .buttonStyle(HeaderDeviceButtonStyle())
             .focusable(false)
             .help(L10n.selectDeviceTooltip)
-
-            // Language switcher menu
-            Menu {
-                ForEach(AppLanguage.allCases) { lang in
-                    Button(action: { loc.setLanguage(lang) }) {
-                        HStack {
-                            Text(lang.displayName)
-                            if loc.currentLanguage == lang {
-                                Image(systemName: "checkmark")
-                            }
-                        }
-                    }
-                }
-            } label: {
-                Image(systemName: "globe")
-                    .font(.system(size: 13))
-            }
-            .menuStyle(BorderlessButtonMenuStyle())
-            .fixedSize()
-            .help(L10n.languageTooltip)
 
             // Keyboard shortcuts reference button
             Button(action: { showShortcuts.toggle() }) {

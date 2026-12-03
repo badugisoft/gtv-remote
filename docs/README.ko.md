@@ -56,8 +56,9 @@
   <img src="../assets/remote_main.png" alt="GTV Remote 메인 창" height="460" />
   <img src="../assets/quick_apps_settings.png" alt="빠른 앱 설정" height="460" />
   <img src="../assets/keyboard_shortcuts.png" alt="키보드 단축키 안내" height="460" />
+  <img src="../assets/general_settings.png" alt="설정" height="460" />
   <br>
-  <em>GTV Remote: 네이티브 macOS 반투명 글래스 UI, 빠른 앱 설정 및 키보드 단축키 안내</em>
+  <em>GTV Remote: 네이티브 macOS 반투명 글래스 UI, 빠른 앱 설정, 키보드 단축키 안내 및 설정</em>
 </p>
 
 ---

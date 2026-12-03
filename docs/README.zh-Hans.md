@@ -56,8 +56,9 @@
   <img src="../assets/remote_main.png" alt="GTV Remote 主窗口" height="460" />
   <img src="../assets/quick_apps_settings.png" alt="快捷应用设置" height="460" />
   <img src="../assets/keyboard_shortcuts.png" alt="键盘快捷键" height="460" />
+  <img src="../assets/general_settings.png" alt="设置" height="460" />
   <br>
-  <em>GTV Remote：原生 macOS 毛玻璃界面、快捷应用管理与键盘快捷键指南</em>
+  <em>GTV Remote：原生 macOS 毛玻璃界面、快捷应用管理、键盘快捷键指南与设置</em>
 </p>
 
 ---

@@ -56,8 +56,9 @@
   <img src="../assets/remote_main.png" alt="GTV Remote Hauptfenster" height="460" />
   <img src="../assets/quick_apps_settings.png" alt="Schnell-Apps Einstellungen" height="460" />
   <img src="../assets/keyboard_shortcuts.png" alt="Tastaturkurzbefehle" height="460" />
+  <img src="../assets/general_settings.png" alt="Einstellungen" height="460" />
   <br>
-  <em>GTV Remote: Native macOS Milchglas-UI, Schnell-Apps-Verwaltung & Tastaturkurzbefehle</em>
+  <em>GTV Remote: Native macOS Milchglas-UI, Schnell-Apps-Verwaltung, Tastaturkurzbefehle & Einstellungen</em>
 </p>
 
 ---

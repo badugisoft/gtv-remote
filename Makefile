@@ -5,15 +5,38 @@ APP_BUNDLE  = /Applications/$(APP_NAME).app
 DIST_DIR    = dist
 DIST_BUNDLE = $(DIST_DIR)/$(APP_NAME).app
 RESOURCES   = Resources
+SPARKLE_FRAMEWORK = .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework
 SIGN_IDENTITY ?= $(shell security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Developer ID Application" | sed -E 's/.*"([^"]+)".*/\1/')
+
+define bundle_sparkle
+	@if [ ! -d "$(SPARKLE_FRAMEWORK)" ]; then \
+		echo "❌ Sparkle.framework not found at $(SPARKLE_FRAMEWORK)" >&2; \
+		exit 1; \
+	fi
+	@mkdir -p "$(1)/Contents/Frameworks"
+	@ditto "$(SPARKLE_FRAMEWORK)" "$(1)/Contents/Frameworks/Sparkle.framework"
+	@if ! otool -l "$(1)/Contents/MacOS/$(APP_NAME)" | grep -q "@executable_path/../Frameworks"; then \
+		install_name_tool -add_rpath "@executable_path/../Frameworks" "$(1)/Contents/MacOS/$(APP_NAME)"; \
+	fi
+endef
 
 define sign_bundle
 	@if [ -n "$(SIGN_IDENTITY)" ] && [ "$(SIGN_IDENTITY)" != "-" ]; then \
 		echo "🔐 코드사인 ($(SIGN_IDENTITY))..."; \
-		codesign --force --deep --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)/Contents/Frameworks/Sparkle.framework"; \
+		codesign --force --options runtime --timestamp --sign "$(SIGN_IDENTITY)" "$(1)"; \
 	else \
 		echo "🔐 코드사인 (ad-hoc)..."; \
-		codesign --force --deep --sign - "$(1)" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)/Contents/Frameworks/Sparkle.framework" 2>/dev/null || true; \
+		codesign --force --sign - "$(1)" 2>/dev/null || true; \
 	fi
 endef
 
@@ -66,6 +89,7 @@ install: build
 	@echo "📄 Info.plist 복사..."
 	@cp "$(RESOURCES)/Info.plist" "$(APP_BUNDLE)/Contents/Info.plist"
 
+	$(call bundle_sparkle,$(APP_BUNDLE))
 	$(call sign_bundle,$(APP_BUNDLE))
 	@xattr -cr "$(APP_BUNDLE)" 2>/dev/null || true
 	@touch "$(APP_BUNDLE)"
@@ -85,6 +109,7 @@ package: build
 	@chmod +x "$(DIST_BUNDLE)/Contents/MacOS/$(APP_NAME)"
 	@cp "$(RESOURCES)/AppIcon.icns" "$(DIST_BUNDLE)/Contents/Resources/AppIcon.icns"
 	@cp "$(RESOURCES)/Info.plist" "$(DIST_BUNDLE)/Contents/Info.plist"
+	$(call bundle_sparkle,$(DIST_BUNDLE))
 	$(call sign_bundle,$(DIST_BUNDLE))
 	@xattr -cr "$(DIST_BUNDLE)" 2>/dev/null || true
 	@$(MAKE) dmg

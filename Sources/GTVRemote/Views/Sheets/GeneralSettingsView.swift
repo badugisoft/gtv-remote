@@ -1,10 +1,17 @@
 import SwiftUI
 
-/// Sheet for general app settings: Dock/Menu Bar visibility and Launch at Login.
+/// Sheet for general app settings: Dock/Menu Bar visibility, Launch at Login, and Updates.
 struct GeneralSettingsView: View {
     @ObservedObject private var settings = AppSettingsManager.shared
+    @ObservedObject private var updateManager = UpdateManager.shared
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
+
+    private var appVersion: String {
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(short) (\(build))"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -39,6 +46,27 @@ struct GeneralSettingsView: View {
 
                 Divider()
 
+                // Language
+                HStack {
+                    Text(L10n.languageLabel)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { loc.currentLanguage },
+                        set: { loc.setLanguage($0) }
+                    )) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                }
+
+                Divider()
+
                 // Launch at Login
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle(
@@ -63,10 +91,52 @@ struct GeneralSettingsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+
+                Divider()
+
+                // Updates
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(L10n.updatesLabel)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.secondary)
+
+                    HStack {
+                        Text("\(L10n.versionLabel) \(appVersion)")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Button(L10n.checkForUpdates) {
+                            updateManager.checkForUpdates()
+                        }
+                        .controlSize(.small)
+                        .disabled(!updateManager.canCheckForUpdates)
+                    }
+
+                    Toggle(
+                        L10n.automaticallyChecksForUpdates,
+                        isOn: Binding(
+                            get: { updateManager.automaticallyChecksForUpdates },
+                            set: { updateManager.automaticallyChecksForUpdates = $0 }
+                        )
+                    )
+                    .toggleStyle(.switch)
+                    .font(.system(size: 13, weight: .medium))
+
+                    Toggle(
+                        L10n.automaticallyDownloadsUpdates,
+                        isOn: Binding(
+                            get: { updateManager.automaticallyDownloadsUpdates },
+                            set: { updateManager.automaticallyDownloadsUpdates = $0 }
+                        )
+                    )
+                    .toggleStyle(.switch)
+                    .font(.system(size: 13, weight: .medium))
+                    .disabled(!updateManager.automaticallyChecksForUpdates)
+                }
             }
             .padding(16)
         }
-        .frame(width: 260)
+        .frame(width: 290)
         .onAppear {
             settings.refreshLaunchAtLoginStatus()
         }

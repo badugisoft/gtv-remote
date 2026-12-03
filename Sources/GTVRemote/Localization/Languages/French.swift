@@ -112,4 +112,12 @@ public struct FrenchStrings: LocalizableStrings {
     public let displayModeDockOnly = "Dock uniquement"
     public let launchAtLoginLabel = "Ouvrir à la connexion"
     public let launchAtLoginDesc = "Ouvrir automatiquement GTV Remote à la connexion macOS."
+    public let languageLabel = "Langue"
+
+    // Updates
+    public let updatesLabel = "Mises à jour"
+    public let versionLabel = "Version"
+    public let checkForUpdates = "Rechercher des mises à jour…"
+    public let automaticallyChecksForUpdates = "Rechercher les mises à jour automatiquement"
+    public let automaticallyDownloadsUpdates = "Télécharger les mises à jour automatiquement"
 }

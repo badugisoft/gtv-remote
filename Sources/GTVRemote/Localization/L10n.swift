@@ -117,4 +117,12 @@ public enum L10n {
     public static var displayModeDockOnly: String { current.displayModeDockOnly }
     public static var launchAtLoginLabel: String { current.launchAtLoginLabel }
     public static var launchAtLoginDesc: String { current.launchAtLoginDesc }
+    public static var languageLabel: String { current.languageLabel }
+
+    // Updates
+    public static var updatesLabel: String { current.updatesLabel }
+    public static var versionLabel: String { current.versionLabel }
+    public static var checkForUpdates: String { current.checkForUpdates }
+    public static var automaticallyChecksForUpdates: String { current.automaticallyChecksForUpdates }
+    public static var automaticallyDownloadsUpdates: String { current.automaticallyDownloadsUpdates }
 }

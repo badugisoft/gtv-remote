@@ -118,6 +118,29 @@ jobs:
             echo "generate_notes=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Generate Sparkle appcast
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          APPCAST_STAGE="$RUNNER_TEMP/appcast-stage"
+          KEY_FILE="$RUNNER_TEMP/sparkle_ed_private_key"
+          rm -rf "$APPCAST_STAGE"
+          mkdir -p "$APPCAST_STAGE"
+          cp "dist/GTV-Remote-${TAG}.zip" "$APPCAST_STAGE/"
+          if [ -n "${{ steps.notes.outputs.body_path }}" ] && [ -f "${{ steps.notes.outputs.body_path }}" ]; then
+            cp "${{ steps.notes.outputs.body_path }}" "$APPCAST_STAGE/GTV-Remote-${TAG}.md"
+          fi
+          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$KEY_FILE"
+          .build/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file "$KEY_FILE" \
+            --embed-release-notes \
+            --download-url-prefix "https://github.com/${{ github.repository }}/releases/download/${TAG}/" \
+            "$APPCAST_STAGE"
+          rm -f "$KEY_FILE"
+          cp "$APPCAST_STAGE/appcast.xml" "dist/appcast.xml"
+          rm -rf "$APPCAST_STAGE"
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
@@ -125,6 +148,7 @@ jobs:
           files: |
             dist/GTV-Remote-${{ github.ref_name }}.dmg
             dist/GTV-Remote-${{ github.ref_name }}.zip
+            dist/appcast.xml
           body_path: ${{ steps.notes.outputs.body_path }}
           generate_release_notes: ${{ steps.notes.outputs.generate_notes }}
           draft: false

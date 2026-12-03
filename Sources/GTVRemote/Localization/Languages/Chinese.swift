@@ -112,4 +112,12 @@ public struct ChineseStrings: LocalizableStrings {
     public let displayModeDockOnly = "仅程序坞"
     public let launchAtLoginLabel = "登录时启动"
     public let launchAtLoginDesc = "登录 macOS 时自动打开 GTV Remote。"
+    public let languageLabel = "语言"
+
+    // Updates
+    public let updatesLabel = "更新"
+    public let versionLabel = "版本"
+    public let checkForUpdates = "检查更新…"
+    public let automaticallyChecksForUpdates = "自动检查更新"
+    public let automaticallyDownloadsUpdates = "自动下载更新"
 }

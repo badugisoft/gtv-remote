@@ -56,8 +56,9 @@
   <img src="assets/remote_main.png" alt="GTV Remote Main Window" height="460" />
   <img src="assets/quick_apps_settings.png" alt="Quick Apps Settings" height="460" />
   <img src="assets/keyboard_shortcuts.png" alt="Keyboard Shortcuts" height="460" />
+  <img src="assets/general_settings.png" alt="Settings" height="460" />
   <br>
-  <em>GTV Remote: Native macOS Frosted Glass UI, Quick Apps Manager & Keyboard Shortcuts</em>
+  <em>GTV Remote: Native macOS Frosted Glass UI, Quick Apps Manager, Keyboard Shortcuts & Settings</em>
 </p>
 
 ---

@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setbuf(stdout, nil)
         setbuf(stderr, nil)
         print("[GTVRemoteApp] Application launched.")
+        _ = UpdateManager.shared
 
         // Ensure dock icon is always explicitly set to our AppIcon
         if let iconImage = NSImage(named: "AppIcon") ?? (Bundle.main.path(forResource: "AppIcon", ofType: "icns").flatMap { NSImage(contentsOfFile: $0) }) {
@@ -53,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About GTV Remote", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: L10n.checkForUpdates, action: #selector(checkForUpdatesMenuItem), keyEquivalent: "")
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: "Settings...", action: #selector(openSettingsMenuItem), keyEquivalent: ",")
         appMenu.addItem(NSMenuItem.separator())
@@ -143,6 +145,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             button.toolTip = "GTV Remote"
         }
         self.statusItem = item
+    }
+
+    @objc func checkForUpdatesMenuItem() {
+        UpdateManager.shared.checkForUpdates()
     }
 
     @objc func openSettingsMenuItem() {

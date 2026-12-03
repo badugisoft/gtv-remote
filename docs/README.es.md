@@ -56,8 +56,9 @@
   <img src="../assets/remote_main.png" alt="Ventana principal de GTV Remote" height="460" />
   <img src="../assets/quick_apps_settings.png" alt="Ajustes de apps rápidas" height="460" />
   <img src="../assets/keyboard_shortcuts.png" alt="Atajos de teclado" height="460" />
+  <img src="../assets/general_settings.png" alt="Ajustes" height="460" />
   <br>
-  <em>GTV Remote: Interfaz nativa de macOS con vidrio esmerilado, gestor de apps rápidas y atajos de teclado</em>
+  <em>GTV Remote: Interfaz nativa de macOS con vidrio esmerilado, gestor de apps rápidas, atajos de teclado y ajustes</em>
 </p>
 
 ---

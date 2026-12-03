@@ -110,4 +110,12 @@ public protocol LocalizableStrings: Sendable {
     var displayModeDockOnly: String { get }
     var launchAtLoginLabel: String { get }
     var launchAtLoginDesc: String { get }
+    var languageLabel: String { get }
+
+    // Updates
+    var updatesLabel: String { get }
+    var versionLabel: String { get }
+    var checkForUpdates: String { get }
+    var automaticallyChecksForUpdates: String { get }
+    var automaticallyDownloadsUpdates: String { get }
 }

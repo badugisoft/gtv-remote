@@ -112,4 +112,12 @@ public struct KoreanStrings: LocalizableStrings {
     public let displayModeDockOnly = "Dock만"
     public let launchAtLoginLabel = "로그인 시 자동 실행"
     public let launchAtLoginDesc = "macOS 로그인 시 GTV Remote를 자동으로 실행합니다."
+    public let languageLabel = "언어"
+
+    // Updates
+    public let updatesLabel = "업데이트"
+    public let versionLabel = "버전"
+    public let checkForUpdates = "업데이트 확인…"
+    public let automaticallyChecksForUpdates = "자동으로 업데이트 확인"
+    public let automaticallyDownloadsUpdates = "자동으로 업데이트 다운로드"
 }

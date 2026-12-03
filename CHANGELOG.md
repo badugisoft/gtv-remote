@@ -5,6 +5,8 @@ All notable changes to **GTV Remote** are documented in this file.
 ## [Unreleased]
 
 ### What's New
+- **Automatic Updates (Sparkle)**: Integrated Sparkle 2 for automatic update checks, downloads, and `appcast.xml` generation in release workflows, with update controls in Settings and the app menu.
+- **Language Selector in Settings**: Moved the interface language picker from the top header into the Settings sheet for a cleaner remote layout.
 - **App Visibility Options**: Added a Settings sheet to choose between **Menu Bar & Dock**, **Menu Bar Only**, or **Dock Only** display modes.
 - **Launch at Login**: Added a toggle to automatically launch GTV Remote at macOS login using `SMAppService`.
 

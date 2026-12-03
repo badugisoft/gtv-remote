@@ -112,4 +112,12 @@ public struct JapaneseStrings: LocalizableStrings {
     public let displayModeDockOnly = "Dock のみ"
     public let launchAtLoginLabel = "ログイン時に起動"
     public let launchAtLoginDesc = "macOS へのログイン時に GTV Remote を自動的に開きます。"
+    public let languageLabel = "言語"
+
+    // Updates
+    public let updatesLabel = "アップデート"
+    public let versionLabel = "バージョン"
+    public let checkForUpdates = "アップデートを確認…"
+    public let automaticallyChecksForUpdates = "自動的にアップデートを確認"
+    public let automaticallyDownloadsUpdates = "自動的にアップデートをダウンロード"
 }

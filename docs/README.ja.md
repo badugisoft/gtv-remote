@@ -56,8 +56,9 @@
   <img src="../assets/remote_main.png" alt="GTV Remote メインウィンドウ" height="460" />
   <img src="../assets/quick_apps_settings.png" alt="クイックアプリ設定" height="460" />
   <img src="../assets/keyboard_shortcuts.png" alt="キーボードショートカット" height="460" />
+  <img src="../assets/general_settings.png" alt="設定" height="460" />
   <br>
-  <em>GTV Remote：ネイティブ macOS フロストガラス UI、クイックアプリ管理 & キーボードショートカット一覧</em>
+  <em>GTV Remote：ネイティブ macOS フロストガラス UI、クイックアプリ管理、キーボードショートカット一覧 & 設定</em>
 </p>
 
 ---

@@ -30,5 +30,11 @@
     <array>
         <string>_androidtvremote2._tcp</string>
     </array>
+    <key>SUFeedURL</key>
+    <string>https://github.com/badugisoft/gtv-remote/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>FWFIgJNW92G/aiyMdki97ueIFKY1Ok4hd3E2zSJu7zM=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
 </dict>
 </plist>

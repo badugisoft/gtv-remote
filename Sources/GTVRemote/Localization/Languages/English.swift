@@ -112,4 +112,12 @@ public struct EnglishStrings: LocalizableStrings {
     public let displayModeDockOnly = "Dock Only"
     public let launchAtLoginLabel = "Launch at Login"
     public let launchAtLoginDesc = "Automatically open GTV Remote when you log in."
+    public let languageLabel = "Language"
+
+    // Updates
+    public let updatesLabel = "Updates"
+    public let versionLabel = "Version"
+    public let checkForUpdates = "Check for Updates…"
+    public let automaticallyChecksForUpdates = "Automatically Check for Updates"
+    public let automaticallyDownloadsUpdates = "Automatically Download Updates"
 }
