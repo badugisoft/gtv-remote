@@ -42,7 +42,15 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
             || isLastConnected
     }
 
-    public func connect(to device: DiscoveredDevice) {
+    @discardableResult
+    public func connect(to device: DiscoveredDevice) -> Bool {
+        if let cur = currentDevice,
+           (remoteBridge != nil || pairingBridge != nil),
+           (cur.name == device.name || cur.id == device.id || cur.host == device.host) {
+            DebugLogger.shared.log("Connection", "Ignoring duplicate connect(to: \(device.name), hasEndpoint=\(device.endpoint != nil)); session already in progress to \(cur.name) (\(cur.host))")
+            return false
+        }
+
         self.currentDevice = device
         self.remoteReconnectAttempts = 0
 
@@ -87,6 +95,7 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
         } else {
             routeConnection(for: device)
         }
+        return true
     }
 
     private func routeConnection(for device: DiscoveredDevice) {

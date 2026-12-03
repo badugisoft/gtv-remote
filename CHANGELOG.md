@@ -11,6 +11,9 @@ All notable changes to **GTV Remote** are documented in this file.
 - **App Visibility Options**: Added a Settings sheet to choose between **Menu Bar & Dock**, **Menu Bar Only**, or **Dock Only** display modes.
 - **Launch at Login**: Added a toggle to automatically launch GTV Remote at macOS login using `SMAppService`.
 
+### Bug Fixes
+- **Duplicate Connection on Launch**: Fixed the app opening two remote sessions at startup (saved-IP auto-reconnect plus Bonjour discovery); Bonjour results are now used only as a fallback when the first attempt fails.
+
 ## [1.0.6] - 2026-11-23
 
 ### What's New

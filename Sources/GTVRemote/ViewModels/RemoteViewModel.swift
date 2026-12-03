@@ -25,6 +25,7 @@ public final class RemoteViewModel: ObservableObject {
     private let discoveryService = DeviceDiscoveryService()
     private let connectionManager = TVConnectionManager.shared
     private var cancellables = Set<AnyCancellable>()
+    private var pendingDiscoveredDevice: DiscoveredDevice?
     
     public init() {
         bindServices()
@@ -47,12 +48,27 @@ public final class RemoteViewModel: ObservableObject {
                     (!lastName.isEmpty && ($0.name == lastName || $0.id == lastName)) ||
                     (!lastHost.isEmpty && ($0.host == lastHost || $0.id == lastHost))
                 }) {
-                    if case .connected = self.connectionState {
-                        // Already successfully connected
-                    } else if self.selectedDevice == nil || self.selectedDevice?.endpoint == nil || self.selectedDevice?.id == matchedDevice.id {
-                        print("[RemoteViewModel] Discovered matched device '\(matchedDevice.name)'. Connecting via live endpoint...")
-                        self.selectedDevice = matchedDevice
-                        self.connect(to: matchedDevice)
+                    switch self.connectionState {
+                    case .connected, .connecting:
+                        // An attempt is already in flight or connected; remember the live endpoint as a fallback.
+                        if self.pendingDiscoveredDevice?.id != matchedDevice.id {
+                            DebugLogger.shared.log("Connection", "Bonjour matched '\(matchedDevice.name)' while \(String(describing: self.connectionState)); skipping duplicate connect (kept as fallback)")
+                        }
+                        self.pendingDiscoveredDevice = matchedDevice
+                    case .pairingRequired:
+                        break // never interrupt an active pairing session
+                    default:
+                        DebugLogger.shared.log("Connection", "Bonjour matched '\(matchedDevice.name)' while \(String(describing: self.connectionState))")
+                        if self.selectedDevice == nil || self.selectedDevice?.endpoint == nil || self.selectedDevice?.id == matchedDevice.id {
+                            print("[RemoteViewModel] Discovered matched device '\(matchedDevice.name)'. Connecting via live endpoint...")
+                            self.pendingDiscoveredDevice = nil
+                            self.selectedDevice = matchedDevice
+                            self.connectionState = .connecting
+                            if !self.connectionManager.connect(to: matchedDevice) {
+                                // Manager already has a session in flight; keep live endpoint as fallback if it fails.
+                                self.pendingDiscoveredDevice = matchedDevice
+                            }
+                        }
                     }
                 }
             }
@@ -77,10 +93,16 @@ public final class RemoteViewModel: ObservableObject {
                     self.connectionState = .pairingRequired(codePrompt: prompt)
                 case .connected(let name):
                     self.isPairingSheetPresented = false
+                    self.pendingDiscoveredDevice = nil
                     self.connectionState = .connected(deviceName: name)
                 case .failed(let error):
                     self.isPairingSheetPresented = false
                     self.connectionState = .error(error)
+                    if let fallback = self.pendingDiscoveredDevice {
+                        self.pendingDiscoveredDevice = nil
+                        DebugLogger.shared.log("Connection", "Connection failed (\(error)); retrying via Bonjour-discovered '\(fallback.name)'")
+                        self.connect(to: fallback)
+                    }
                 }
             }
             .store(in: &cancellables)
@@ -103,6 +125,7 @@ public final class RemoteViewModel: ObservableObject {
         let device = DiscoveredDevice(id: lastName, name: lastName, host: lastHost, port: 6466, endpoint: nil)
         print("[RemoteViewModel] Auto-reconnecting to saved device: \(lastName) (\(lastHost))")
         selectedDevice = device
+        connectionState = .connecting
         connectionManager.connect(to: device)
     }
 
@@ -112,16 +135,19 @@ public final class RemoteViewModel: ObservableObject {
     
     public func connect(to device: DiscoveredDevice) {
         selectedDevice = device
+        connectionState = .connecting
         connectionManager.connect(to: device)
     }
     
     public func disconnect() {
         selectedDevice = nil
+        pendingDiscoveredDevice = nil
         connectionManager.disconnect()
     }
     
     public func resetPairing() {
         selectedDevice = nil
+        pendingDiscoveredDevice = nil
         connectionManager.resetAllPairing()
     }
 
