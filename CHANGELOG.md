@@ -2,6 +2,12 @@
 
 All notable changes to **GTV Remote** are documented in this file.
 
+## [1.1.2] - 2026-12-14
+
+### Bug Fixes
+- **Standalone Settings Window**: Opened General Settings in an independent macOS window instead of a modal sheet so `Cmd+Q`, `Cmd+W`, and Sparkle update termination work cleanly while Settings is open.
+- **Auto-Dismiss Sheets on Update**: Automatically dismisses any open modal sheets (Device List, Pairing, Shortcuts, Quick Apps) before Sparkle installs an update and relaunches the app.
+
 ## [1.1.1] - 2026-12-14
 
 ### What's New
