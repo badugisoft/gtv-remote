@@ -7,7 +7,6 @@ public struct RemoteControlView: View {
     @ObservedObject private var loc = LocalizationManager.shared
     @State private var showShortcuts: Bool = false
     @State private var showAppSettings: Bool = false
-    @State private var showGeneralSettings: Bool = false
     @FocusState private var isFocused: Bool
 
     public init(viewModel: RemoteViewModel) {
@@ -54,7 +53,7 @@ public struct RemoteControlView: View {
                 } else if args.contains("--screenshot-shortcuts") {
                     showShortcuts = true
                 } else if args.contains("--screenshot-settings") {
-                    showGeneralSettings = true
+                    NotificationCenter.default.post(name: .openGeneralSettings, object: nil)
                 }
             }
         }
@@ -68,14 +67,14 @@ public struct RemoteControlView: View {
         .sheet(isPresented: $showAppSettings) {
             AppShortcutsSettingsView()
         }
-        .sheet(isPresented: $showGeneralSettings) {
-            GeneralSettingsView(viewModel: viewModel)
-        }
         .sheet(isPresented: $viewModel.showDeviceList) {
             DeviceListSheet(viewModel: viewModel)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openGeneralSettings)) { _ in
-            showGeneralSettings = true
+        .onReceive(NotificationCenter.default.publisher(for: .dismissAllSheets)) { _ in
+            showShortcuts = false
+            showAppSettings = false
+            viewModel.showDeviceList = false
+            viewModel.isPairingSheetPresented = false
         }
     }
 
@@ -137,7 +136,7 @@ public struct RemoteControlView: View {
             .help(L10n.shortcutsTooltip)
 
             // General settings button
-            Button(action: { showGeneralSettings.toggle() }) {
+            Button(action: { NotificationCenter.default.post(name: .openGeneralSettings, object: nil) }) {
                 Image(systemName: "gearshape")
                     .font(.system(size: 12))
                     .frame(width: 26, height: 26)

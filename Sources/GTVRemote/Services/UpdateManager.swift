@@ -4,7 +4,7 @@ import Sparkle
 
 /// Manages Sparkle automatic update checks and user-initiated update prompts.
 @MainActor
-final class UpdateManager: NSObject, ObservableObject, SPUStandardUserDriverDelegate {
+final class UpdateManager: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
     static let shared = UpdateManager()
 
     @Published private(set) var canCheckForUpdates = false
@@ -39,7 +39,7 @@ final class UpdateManager: NSObject, ObservableObject, SPUStandardUserDriverDele
         let isScreenshotMode = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("--screenshot-") }
         let controller = SPUStandardUpdaterController(
             startingUpdater: isAppBundle && !isScreenshotMode,
-            updaterDelegate: nil,
+            updaterDelegate: self,
             userDriverDelegate: self
         )
         self.updaterController = controller
@@ -55,6 +55,57 @@ final class UpdateManager: NSObject, ObservableObject, SPUStandardUserDriverDele
         NSApp.activate(ignoringOtherApps: true)
         updaterController?.checkForUpdates(nil)
     }
+
+    // MARK: - SPUUpdaterDelegate
+
+    func updater(
+        _ updater: SPUUpdater,
+        userDidMake choice: SPUUserUpdateChoice,
+        forUpdate updateItem: SUAppcastItem,
+        state: SPUUserUpdateState
+    ) {
+        if choice == .install {
+            dismissAllSheets()
+        }
+    }
+
+    func updater(
+        _ updater: SPUUpdater,
+        shouldPostponeRelaunchForUpdate item: SUAppcastItem,
+        untilInvokingBlock installHandler: @escaping () -> Void
+    ) -> Bool {
+        guard NSApp.windows.contains(where: { $0.attachedSheet != nil }) else {
+            return false
+        }
+
+        dismissAllSheets()
+        nonisolated(unsafe) let handler = installHandler
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            handler()
+        }
+        return true
+    }
+
+    func updaterWillRelaunchApplication(_ updater: SPUUpdater) {
+        dismissAllSheets()
+    }
+
+    private func dismissAllSheets() {
+        NotificationCenter.default.post(name: .dismissAllSheets, object: nil)
+        for window in NSApp.windows {
+            endAttachedSheets(on: window)
+        }
+    }
+
+    private func endAttachedSheets(on window: NSWindow) {
+        if let sheet = window.attachedSheet {
+            endAttachedSheets(on: sheet)
+            window.endSheet(sheet)
+        }
+    }
+
+    // MARK: - SPUStandardUserDriverDelegate
 
     nonisolated func standardUserDriverWillHandleShowingUpdate(
         _ handleShowingUpdate: Bool,

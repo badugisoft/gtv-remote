@@ -1,13 +1,13 @@
 import SwiftUI
 import AppKit
 
-/// Sheet for general app settings: Dock/Menu Bar visibility, Launch at Login, and Updates.
+/// Standalone window view for general app settings: Dock/Menu Bar visibility, Launch at Login, and Updates.
 struct GeneralSettingsView: View {
     @ObservedObject var viewModel: RemoteViewModel
+    var onClose: (() -> Void)? = nil
     @ObservedObject private var settings = AppSettingsManager.shared
     @ObservedObject private var updateManager = UpdateManager.shared
     @ObservedObject private var loc = LocalizationManager.shared
-    @Environment(\.dismiss) private var dismiss
     @State private var showResetPairingConfirm = false
 
     private var appVersion: String {
@@ -17,21 +17,7 @@ struct GeneralSettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Header
-            HStack {
-                Text(L10n.generalSettingsTitle)
-                    .font(.headline)
-                Spacer()
-                Button(L10n.done) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
                 // Display Mode
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.displayModeLabel)
@@ -178,9 +164,8 @@ struct GeneralSettingsView: View {
                         .controlSize(.small)
                     }
                 }
-            }
-            .padding(16)
         }
+        .padding(16)
         .frame(width: 290)
         .onAppear {
             settings.refreshLaunchAtLoginStatus()
@@ -189,7 +174,7 @@ struct GeneralSettingsView: View {
             Button(L10n.cancel, role: .cancel) {}
             Button(L10n.resetPairing, role: .destructive) {
                 viewModel.resetPairing()
-                dismiss()
+                onClose?()
             }
         } message: {
             Text(L10n.resetPairingConfirmMessage)

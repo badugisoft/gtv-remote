@@ -6,9 +6,11 @@ import AppKit
 public final class KeyboardMonitor {
     private var localMonitor: Any?
     private weak var viewModel: RemoteViewModel?
+    private weak var mainWindow: NSWindow?
     
-    public init(viewModel: RemoteViewModel) {
+    public init(viewModel: RemoteViewModel, mainWindow: NSWindow? = nil) {
         self.viewModel = viewModel
+        self.mainWindow = mainWindow
         startMonitoring()
     }
     
@@ -17,6 +19,10 @@ public final class KeyboardMonitor {
         
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             guard let self = self, let viewModel = self.viewModel, let keyWin = NSApp.keyWindow else { return event }
+            
+            if let mainWindow = self.mainWindow, keyWin !== mainWindow {
+                return event
+            }
             
             // If any modal sheet (Device list, Pairing PIN, Shortcuts, Settings) is active, do NOT intercept keys!
             if keyWin.attachedSheet != nil || NSApp.modalWindow != nil || viewModel.showDeviceList || viewModel.isPairingSheetPresented {

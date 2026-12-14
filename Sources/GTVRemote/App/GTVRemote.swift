@@ -4,15 +4,19 @@ import Combine
 
 extension Notification.Name {
     static let openGeneralSettings = Notification.Name("GTVRemoteOpenGeneralSettings")
+    static let dismissAllSheets = Notification.Name("GTVRemoteDismissAllSheets")
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem?
     var window: NSWindow?
+    private var settingsWindow: NSWindow?
     let viewModel = RemoteViewModel()
     private var keyboardMonitor: KeyboardMonitor?
     private var displayModeCancellable: AnyCancellable?
+    private var languageCancellable: AnyCancellable?
+    private var openSettingsObserver: NSObjectProtocol?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         applyDisplayMode(AppSettingsManager.shared.displayMode)
@@ -38,7 +42,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 self?.applyDisplayMode(mode)
             }
         setupMainWindow()
-        self.keyboardMonitor = KeyboardMonitor(viewModel: viewModel)
+        self.keyboardMonitor = KeyboardMonitor(viewModel: viewModel, mainWindow: window)
+        languageCancellable = LocalizationManager.shared.$currentLanguage
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.settingsWindow?.title = L10n.generalSettingsTitle
+            }
+        openSettingsObserver = NotificationCenter.default.addObserver(
+            forName: .openGeneralSettings,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.openSettingsWindow()
+            }
+        }
 
         if !AppSettingsManager.shared.displayMode.showsInDock {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
@@ -152,8 +171,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func openSettingsMenuItem() {
-        showMainWindow()
-        NotificationCenter.default.post(name: .openGeneralSettings, object: nil)
+        openSettingsWindow()
+    }
+
+    func openSettingsWindow() {
+        AppSettingsManager.shared.refreshLaunchAtLoginStatus()
+
+        if let win = settingsWindow {
+            win.title = L10n.generalSettingsTitle
+            if win.isMiniaturized {
+                win.deminiaturize(nil)
+            }
+            win.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let win = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 480),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = L10n.generalSettingsTitle
+        win.isReleasedWhenClosed = false
+        win.delegate = self
+
+        let hostingController = NSHostingController(
+            rootView: GeneralSettingsView(
+                viewModel: viewModel,
+                onClose: { [weak self] in
+                    self?.settingsWindow?.orderOut(nil)
+                }
+            )
+        )
+        hostingController.sizingOptions = .preferredContentSize
+        win.contentViewController = hostingController
+        win.center()
+
+        self.settingsWindow = win
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc func statusItemClicked() {
