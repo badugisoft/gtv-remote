@@ -2,7 +2,7 @@
 
 All notable changes to **GTV Remote** are documented in this file.
 
-## [Unreleased]
+## [1.1.1] - 2026-12-14
 
 ### What's New
 - **Reset Pairing in Settings**: Added a **Reset Pairing** button with confirmation dialog in Settings → Diagnostics to disconnect, clear saved pairing state, and generate a fresh unique client certificate.
