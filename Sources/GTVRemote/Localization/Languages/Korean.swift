@@ -126,4 +126,7 @@ public struct KoreanStrings: LocalizableStrings {
     public let debugLoggingLabel = "디버그 로그 저장"
     public let debugLoggingDesc = "문제 해결용입니다. 연결·페어링 이벤트를 ~/Library/Logs/GTVRemote에 저장합니다. 일반 사용 시에는 끄세요."
     public let showLogFile = "로그 파일 보기"
+    public let resetPairing = "페어링 초기화"
+    public let resetPairingConfirmTitle = "페어링을 초기화할까요?"
+    public let resetPairingConfirmMessage = "현재 TV 연결을 해제하고 저장된 페어링 정보를 삭제한 뒤 새 클라이언트 인증서를 생성합니다. 이후 PIN으로 다시 페어링해야 합니다."
 }

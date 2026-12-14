@@ -4,7 +4,11 @@ All notable changes to **GTV Remote** are documented in this file.
 
 ## [Unreleased]
 
+### What's New
+- **Reset Pairing in Settings**: Added a **Reset Pairing** button with confirmation dialog in Settings → Diagnostics to disconnect, clear saved pairing state, and generate a fresh unique client certificate.
+
 ### Bug Fixes
+- **Multi-Mac Pairing Collision**: Generated unique per-device client certificate Common Names (`GTVRemoteMac-<id>`) and host-specific pairing client names on new installs and re-pairing so multiple Macs controlling the same TV no longer overwrite each other in Android TV Remote Service's keystore. Existing working pairings remain untouched.
 - **Sparkle & System UI Localization**: Declared 7 supported languages via `CFBundleLocalizations` and `*.lproj/InfoPlist.strings` and synced selected language to `AppleLanguages` so Sparkle update dialogs and macOS prompts match the system or selected language.
 
 ## [1.1.0] - 2026-12-03

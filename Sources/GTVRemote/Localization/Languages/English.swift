@@ -126,4 +126,7 @@ public struct EnglishStrings: LocalizableStrings {
     public let debugLoggingLabel = "Save Debug Logs"
     public let debugLoggingDesc = "For troubleshooting only. Saves connection and pairing events to ~/Library/Logs/GTVRemote. Leave off for normal use."
     public let showLogFile = "Show Log File"
+    public let resetPairing = "Reset Pairing"
+    public let resetPairingConfirmTitle = "Reset Pairing?"
+    public let resetPairingConfirmMessage = "This will disconnect your TV, clear saved pairing info, and generate a new client certificate. You will need to pair again with a PIN."
 }

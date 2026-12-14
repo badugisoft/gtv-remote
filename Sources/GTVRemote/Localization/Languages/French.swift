@@ -126,4 +126,7 @@ public struct FrenchStrings: LocalizableStrings {
     public let debugLoggingLabel = "Enregistrer les journaux de débogage"
     public let debugLoggingDesc = "Pour le dépannage uniquement. Enregistre les événements de connexion et d'appairage dans ~/Library/Logs/GTVRemote. Laissez désactivé en usage normal."
     public let showLogFile = "Afficher le fichier journal"
+    public let resetPairing = "Réinitialiser l'appairage"
+    public let resetPairingConfirmTitle = "Réinitialiser l'appairage ?"
+    public let resetPairingConfirmMessage = "Cela déconnectera votre TV, effacera l'appairage enregistré et générera un nouveau certificat client. Vous devrez réappairer avec un code PIN."
 }

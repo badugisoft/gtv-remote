@@ -3,10 +3,12 @@ import AppKit
 
 /// Sheet for general app settings: Dock/Menu Bar visibility, Launch at Login, and Updates.
 struct GeneralSettingsView: View {
+    @ObservedObject var viewModel: RemoteViewModel
     @ObservedObject private var settings = AppSettingsManager.shared
     @ObservedObject private var updateManager = UpdateManager.shared
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
+    @State private var showResetPairingConfirm = false
 
     private var appVersion: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -157,15 +159,24 @@ struct GeneralSettingsView: View {
                     let logExists = FileManager.default.fileExists(atPath: logURL.path)
                     let dirExists = FileManager.default.fileExists(atPath: logDirURL.path)
 
-                    Button(L10n.showLogFile) {
-                        if FileManager.default.fileExists(atPath: logURL.path) {
-                            NSWorkspace.shared.activateFileViewerSelecting([logURL])
-                        } else if FileManager.default.fileExists(atPath: logDirURL.path) {
-                            NSWorkspace.shared.open(logDirURL)
+                    HStack {
+                        Button(L10n.showLogFile) {
+                            if FileManager.default.fileExists(atPath: logURL.path) {
+                                NSWorkspace.shared.activateFileViewerSelecting([logURL])
+                            } else if FileManager.default.fileExists(atPath: logDirURL.path) {
+                                NSWorkspace.shared.open(logDirURL)
+                            }
                         }
+                        .controlSize(.small)
+                        .disabled(!logExists && !dirExists)
+
+                        Spacer()
+
+                        Button(L10n.resetPairing, role: .destructive) {
+                            showResetPairingConfirm = true
+                        }
+                        .controlSize(.small)
                     }
-                    .controlSize(.small)
-                    .disabled(!logExists && !dirExists)
                 }
             }
             .padding(16)
@@ -173,6 +184,15 @@ struct GeneralSettingsView: View {
         .frame(width: 290)
         .onAppear {
             settings.refreshLaunchAtLoginStatus()
+        }
+        .alert(L10n.resetPairingConfirmTitle, isPresented: $showResetPairingConfirm) {
+            Button(L10n.cancel, role: .cancel) {}
+            Button(L10n.resetPairing, role: .destructive) {
+                viewModel.resetPairing()
+                dismiss()
+            }
+        } message: {
+            Text(L10n.resetPairingConfirmMessage)
         }
     }
 }

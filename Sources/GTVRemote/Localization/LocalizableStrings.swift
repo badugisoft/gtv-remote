@@ -124,4 +124,7 @@ public protocol LocalizableStrings: Sendable {
     var debugLoggingLabel: String { get }
     var debugLoggingDesc: String { get }
     var showLogFile: String { get }
+    var resetPairing: String { get }
+    var resetPairingConfirmTitle: String { get }
+    var resetPairingConfirmMessage: String { get }
 }

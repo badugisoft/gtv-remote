@@ -126,4 +126,7 @@ public struct JapaneseStrings: LocalizableStrings {
     public let debugLoggingLabel = "デバッグログを保存"
     public let debugLoggingDesc = "トラブルシューティング専用です。接続とペアリングのイベントを ~/Library/Logs/GTVRemote に保存します。通常はオフにしてください。"
     public let showLogFile = "ログファイルを表示"
+    public let resetPairing = "ペアリングをリセット"
+    public let resetPairingConfirmTitle = "ペアリングをリセットしますか？"
+    public let resetPairingConfirmMessage = "TVとの接続を解除し、保存されたペアリング情報を削除して新しいクライアント証明書を生成します。再度PINでペアリングする必要があります。"
 }

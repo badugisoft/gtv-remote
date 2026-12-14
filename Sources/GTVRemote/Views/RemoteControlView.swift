@@ -69,7 +69,7 @@ public struct RemoteControlView: View {
             AppShortcutsSettingsView()
         }
         .sheet(isPresented: $showGeneralSettings) {
-            GeneralSettingsView()
+            GeneralSettingsView(viewModel: viewModel)
         }
         .sheet(isPresented: $viewModel.showDeviceList) {
             DeviceListSheet(viewModel: viewModel)

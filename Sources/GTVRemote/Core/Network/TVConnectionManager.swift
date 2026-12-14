@@ -143,7 +143,9 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
         pairingBridge?.disconnect()
         pairingBridge = nil
         serverCertData = nil
-        
+
+        CertificateManager.shared.upgradeLegacyCertificateIfNeeded()
+
         let bridge = TLSSocketBridge()
         self.pairingBridge = bridge
         bridge.delegate = self
@@ -301,14 +303,17 @@ public final class TVConnectionManager: ObservableObject, @unchecked Sendable, T
     private func sendPairingRequest() {
         var req = Pairing_PairingRequest()
         req.serviceName = "atvremote"
-        req.clientName = "GTVRemote Mac"
+        let hostName = Host.current().localizedName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        req.clientName = hostName.isEmpty ? "GTVRemote Mac" : "GTVRemote (\(hostName))"
         
         var msg = Pairing_OuterMessage()
         msg.protocolVersion = 2
         msg.status = .ok
         msg.pairingRequest = req
         
-        print("[Pairing] Sending PairingRequest: serviceName=\(req.serviceName), clientName=\(req.clientName)")
+        let certCN = CertificateManager.shared.clientCertificateCommonName() ?? "unknown"
+        print("[Pairing] Sending PairingRequest: serviceName=\(req.serviceName), clientName=\(req.clientName), certCN=\(certCN)")
+        DebugLogger.shared.log("Pairing", "Sending PairingRequest: serviceName=\(req.serviceName), clientName=\(req.clientName), certCN=\(certCN)")
         sendPacket(msg, via: pairingBridge)
     }
     

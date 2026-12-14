@@ -126,4 +126,7 @@ public struct ChineseStrings: LocalizableStrings {
     public let debugLoggingLabel = "保存调试日志"
     public let debugLoggingDesc = "仅用于故障排查。将连接和配对事件保存到 ~/Library/Logs/GTVRemote。正常使用时请关闭。"
     public let showLogFile = "显示日志文件"
+    public let resetPairing = "重置配对"
+    public let resetPairingConfirmTitle = "确定要重置配对吗？"
+    public let resetPairingConfirmMessage = "这将断开与电视的连接、清除已保存的配对信息并生成新的客户端证书。之后需要使用 PIN 码重新配对。"
 }

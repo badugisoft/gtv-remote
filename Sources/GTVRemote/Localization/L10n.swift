@@ -131,4 +131,7 @@ public enum L10n {
     public static var debugLoggingLabel: String { current.debugLoggingLabel }
     public static var debugLoggingDesc: String { current.debugLoggingDesc }
     public static var showLogFile: String { current.showLogFile }
+    public static var resetPairing: String { current.resetPairing }
+    public static var resetPairingConfirmTitle: String { current.resetPairingConfirmTitle }
+    public static var resetPairingConfirmMessage: String { current.resetPairingConfirmMessage }
 }

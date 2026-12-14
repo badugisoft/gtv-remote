@@ -126,4 +126,7 @@ public struct GermanStrings: LocalizableStrings {
     public let debugLoggingLabel = "Debug-Protokolle speichern"
     public let debugLoggingDesc = "Nur zur Fehlerbehebung. Speichert Verbindungs- und Kopplungsereignisse in ~/Library/Logs/GTVRemote. Im Normalbetrieb deaktiviert lassen."
     public let showLogFile = "Protokolldatei anzeigen"
+    public let resetPairing = "Kopplung zurücksetzen"
+    public let resetPairingConfirmTitle = "Kopplung zurücksetzen?"
+    public let resetPairingConfirmMessage = "Dadurch wird die Verbindung zum TV getrennt, die gespeicherte Kopplung gelöscht und ein neues Client-Zertifikat erstellt. Anschließend ist eine erneute PIN-Kopplung erforderlich."
 }

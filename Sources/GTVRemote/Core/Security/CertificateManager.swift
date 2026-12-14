@@ -5,18 +5,23 @@ import Security
 /// No external openssl binary dependency and no Keychain pollution.
 public final class CertificateManager: @unchecked Sendable {
     public static let shared = CertificateManager()
+    public static let legacyCommonName = "GTVRemoteMac"
 
     public let certURL: URL
     public let keyURL: URL
 
-    private init() {
+    private convenience init() {
         let appSupport = FileManager.default.urls(
             for: .applicationSupportDirectory, in: .userDomainMask
         ).first!
         let certDir = appSupport.appendingPathComponent("GTVRemote", isDirectory: true)
-        try? FileManager.default.createDirectory(at: certDir, withIntermediateDirectories: true)
-        self.certURL = certDir.appendingPathComponent("client.crt")
-        self.keyURL  = certDir.appendingPathComponent("client.key")
+        self.init(directory: certDir)
+    }
+
+    internal init(directory: URL) {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        self.certURL = directory.appendingPathComponent("client.crt")
+        self.keyURL  = directory.appendingPathComponent("client.key")
     }
 
     // MARK: - Public API
@@ -58,7 +63,10 @@ public final class CertificateManager: @unchecked Sendable {
         try? FileManager.default.removeItem(at: keyURL)
         UserDefaults.standard.removeObject(forKey: "gtv_last_host")
         UserDefaults.standard.removeObject(forKey: "gtv_last_name")
-        ensureCertificatesExist()
+        generateCertificate()
+        let newCN = clientCertificateCommonName() ?? "unknown"
+        let newFP = clientCertificateDER().map { DebugLogger.sha256Hex($0) } ?? "unavailable"
+        DebugLogger.shared.log("TLS", "Reset client certificates; generated CN=\(newCN), clientCertFP=\(newFP)")
     }
 
     // MARK: - Modulus / Exponent
@@ -84,10 +92,37 @@ public final class CertificateManager: @unchecked Sendable {
         return pemDecode(pem)
     }
 
+    public func clientCertificateCommonName() -> String? {
+        guard let der = clientCertificateDER(),
+              let cert = SecCertificateCreateWithData(nil, der as CFData) else { return nil }
+        var cn: CFString?
+        guard SecCertificateCopyCommonName(cert, &cn) == errSecSuccess else { return nil }
+        return cn as String?
+    }
+
+    @discardableResult
+    public func upgradeLegacyCertificateIfNeeded() -> Bool {
+        guard clientCertificateCommonName() == Self.legacyCommonName else {
+            return false
+        }
+        try? FileManager.default.removeItem(at: certURL)
+        try? FileManager.default.removeItem(at: keyURL)
+        generateCertificate()
+        let newCN = clientCertificateCommonName() ?? "unknown"
+        let newFP = clientCertificateDER().map { DebugLogger.sha256Hex($0) } ?? "unavailable"
+        DebugLogger.shared.log("TLS", "Upgraded legacy client cert (\(Self.legacyCommonName) -> \(newCN)), new clientCertFP=\(newFP)")
+        return true
+    }
+
     // MARK: - Certificate Generation
 
-    private func generateCertificate() {
-        print("[CertificateManager] Generating RSA-2048 certificate (Security.framework)...")
+    private func makeUniqueCommonName() -> String {
+        "\(Self.legacyCommonName)-\(UUID().uuidString.prefix(8).lowercased())"
+    }
+
+    internal func generateCertificate(commonName: String? = nil) {
+        let targetCN = commonName ?? makeUniqueCommonName()
+        print("[CertificateManager] Generating RSA-2048 certificate (Security.framework, CN=\(targetCN))...")
 
         // 1. Generate RSA-2048 key pair (transient, not stored in Keychain)
         let attrs: [CFString: Any] = [
@@ -119,7 +154,7 @@ public final class CertificateManager: @unchecked Sendable {
         let spki = buildSPKI(rsaPKCS1: pubDER)
 
         // 4. Build TBSCertificate
-        let tbs = buildTBSCertificate(spki: spki)
+        let tbs = buildTBSCertificate(spki: spki, commonName: targetCN)
 
         // 5. Sign with SHA256withRSA
         guard let sig = SecKeyCreateSignature(
@@ -205,7 +240,7 @@ public final class CertificateManager: @unchecked Sendable {
         seq(algIdRSA, bitString(rsaPKCS1))
     }
 
-    private func buildTBSCertificate(spki: Data) -> Data {
+    private func buildTBSCertificate(spki: Data, commonName: String) -> Data {
         // version v3 -> [0] EXPLICIT INTEGER 2
         let version = tlv(0xA0, derInt(Data([0x02])))
 
@@ -220,7 +255,7 @@ public final class CertificateManager: @unchecked Sendable {
         let now     = Date()
         let expiry  = Date(timeIntervalSinceNow: 10 * 365.25 * 24 * 3600)
         let validity = seq(utcTime(now), utcTime(expiry))
-        let name    = buildName(cn: "GTVRemoteMac")
+        let name    = buildName(cn: commonName)
 
         return seq(version, serial, algIdSHA256RSA, name, validity, name, spki)
     }

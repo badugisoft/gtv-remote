@@ -126,4 +126,7 @@ public struct SpanishStrings: LocalizableStrings {
     public let debugLoggingLabel = "Guardar registros de depuración"
     public let debugLoggingDesc = "Solo para solución de problemas. Guarda los eventos de conexión y emparejamiento en ~/Library/Logs/GTVRemote. Déjelo desactivado en uso normal."
     public let showLogFile = "Mostrar archivo de registro"
+    public let resetPairing = "Restablecer emparejamiento"
+    public let resetPairingConfirmTitle = "¿Restablecer el emparejamiento?"
+    public let resetPairingConfirmMessage = "Esto desconectará tu TV, borrará el emparejamiento guardado y generará un nuevo certificado de cliente. Deberás volver a emparejar con un PIN."
 }
